@@ -14,7 +14,7 @@ if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 if (!fs.existsSync(DB_FILE)) {
   fs.writeFileSync(
     DB_FILE,
-    JSON.stringify({ news: [], posts: [], media: [], pictochat: [] }, null, 2)
+    JSON.stringify({ news: [], media: [], history: [] }, null, 2)
   );
 }
 
@@ -22,7 +22,7 @@ function readDb() {
   try {
     return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
   } catch (e) {
-    return { news: [], posts: [], media: [], pictochat: [] };
+    return { news: [], media: [], history: [] };
   }
 }
 
@@ -48,6 +48,8 @@ function getMimeType(filePath) {
     ".jpeg": "image/jpeg",
     ".png": "image/png",
     ".gif": "image/gif",
+    ".pdf": "application/pdf",
+    ".epub": "application/epub+zip",
     ".txt": "text/plain; charset=utf-8"
   };
   return map[ext] || "application/octet-stream";
@@ -57,7 +59,7 @@ function parseJsonBody(req, callback) {
   let body = "";
   req.on("data", (chunk) => {
     body += chunk.toString("utf8");
-    if (body.length > 60 * 1024 * 1024) {
+    if (body.length > 80 * 1024 * 1024) {
       req.destroy();
     }
   });
@@ -83,15 +85,14 @@ const server = http.createServer((req, res) => {
     return parseJsonBody(req, (err, payload) => {
       if (err || !payload.title || !payload.body) {
         res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-        return res.end(JSON.stringify({ error: "Titre et texte requis" }));
+        return res.end(JSON.stringify({ error: "Titre et contenu requis" }));
       }
       const db = readDb();
       const item = {
         id: "news_" + Date.now(),
-        platform: payload.platform || "Wii",
+        platform: payload.platform || "ASM Premium",
         title: payload.title,
-        body: payload.body,
-        thumbUrl: payload.thumbUrl || ""
+        body: payload.body
       };
       db.news.unshift(item);
       writeDb(db);
@@ -100,45 +101,18 @@ const server = http.createServer((req, res) => {
     });
   }
 
-  if (req.method === "POST" && urlPath === "/api/posts") {
+  if (req.method === "POST" && urlPath === "/api/history") {
     return parseJsonBody(req, (err, payload) => {
-      if (err || !payload.title || !payload.body) {
+      if (err || !payload.query) {
         res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-        return res.end(JSON.stringify({ error: "Titre et texte requis" }));
+        return res.end(JSON.stringify({ error: "Requête manquante" }));
       }
       const db = readDb();
-      const item = {
-        id: "post_" + Date.now(),
-        room: payload.room || "Rooms",
-        title: payload.title,
-        body: payload.body
-      };
-      db.posts.unshift(item);
+      const item = { query: payload.query, engine: payload.engine || "google" };
+      db.history.unshift(item);
       writeDb(db);
       res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
       res.end(JSON.stringify({ ok: true, item }));
-    });
-  }
-
-  if (req.method === "POST" && urlPath === "/api/pictochat") {
-    return parseJsonBody(req, (err, payload) => {
-      if (err || !payload.text) {
-        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-        return res.end(JSON.stringify({ error: "Message vide" }));
-      }
-      const db = readDb();
-      const msg = {
-        id: "picto_" + Date.now(),
-        author: payload.author || "Mii",
-        text: payload.text
-      };
-      db.pictochat.push(msg);
-      if (db.pictochat.length > 80) {
-        db.pictochat = db.pictochat.slice(-80);
-      }
-      writeDb(db);
-      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(JSON.stringify({ ok: true, item: msg }));
     });
   }
 
@@ -163,8 +137,7 @@ const server = http.createServer((req, res) => {
       const db = readDb();
       const mediaItem = {
         id: "file_" + Date.now(),
-        category: payload.category || "downloadable",
-        platform: payload.platform || "Wii",
+        category: payload.category || "downloadables",
         title: payload.title || safeName,
         name: safeName,
         size: buffer.length,
@@ -204,5 +177,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("Serveur Wii / Nintendo Channel / PictoChat lancé sur http://localhost:" + PORT);
+  console.log("Serveur ASM Network lancé sur http://localhost:" + PORT);
 });

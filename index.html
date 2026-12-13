@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wii Channel &amp; Room — ASM Network</title>
+  <title>ASM Network — Menu Wii</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,13 +13,12 @@
     }
 
     body {
-      background-color: #e8eef4;
+      background-color: #e6edf5;
       color: #334155;
       min-height: 100vh;
     }
 
-    /* Barre supérieure style Nintendo Channel */
-    .nintendo-top-bar {
+    .top-bar {
       background: linear-gradient(to bottom, #f8fafc, #cbd5e1);
       border-bottom: 3px solid #94a3b8;
       padding: 8px 14px;
@@ -30,17 +29,17 @@
       gap: 8px;
     }
 
-    .wii-pill-badge {
+    .wii-pill {
       background-color: #475569;
       color: #ffffff;
       font-weight: bold;
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.9rem;
       border: 2px solid #94a3b8;
+      font-size: 0.9rem;
     }
 
-    .update-banner {
+    .status-pill {
       background-color: #e2e8f0;
       border: 2px solid #cbd5e1;
       color: #475569;
@@ -50,16 +49,33 @@
       font-weight: bold;
     }
 
-    .page-counter {
-      font-size: 1.1rem;
-      font-weight: bold;
-      color: #475569;
+    .status-pill.premium-on {
+      background-color: #fef08a;
+      border-color: #eab308;
+      color: #854d0e;
     }
 
-    /* Grille de chaînes style Menu Wii */
+    .btn-wii {
+      background: linear-gradient(to bottom, #ffffff, #e2e8f0);
+      border: 2px solid #94a3b8;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: bold;
+      color: #334155;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.88rem;
+      display: inline-block;
+    }
+
+    .btn-wii:hover {
+      border-color: #0284c7;
+    }
+
+    /* Grille d'accueil des chaînes */
     .home-view {
       max-width: 1040px;
-      margin: 18px auto 86px;
+      margin: 20px auto 86px;
       padding: 0 12px;
     }
 
@@ -79,7 +95,7 @@
       background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
       border: 3px solid #cbd5e1;
       border-radius: 20px;
-      height: 132px;
+      height: 136px;
       padding: 10px;
       cursor: pointer;
       display: flex;
@@ -88,41 +104,37 @@
       justify-content: center;
       text-align: center;
       box-shadow: 0 4px 0 #cbd5e1;
-      transition: transform 0.08s ease, border-color 0.12s ease;
     }
 
     .wii-slot:hover {
       border-color: #38bdf8;
-      transform: translateY(-2px);
-    }
-
-    .wii-slot.slot-forecast {
-      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
-      color: #ffffff;
-      border-color: #60a5fa;
     }
 
     .wii-slot.slot-news {
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
-      color: #ffffff;
-      border-color: #4ade80;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      border-color: #22c55e;
     }
 
-    .wii-slot.slot-picto {
-      border-color: #16a34a;
-      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+    .wii-slot.slot-internet {
+      background: linear-gradient(180deg, #dbeafe 0%, #bae6fd 100%);
+      border-color: #0284c7;
+    }
+
+    .wii-slot.slot-premium {
+      background: linear-gradient(180deg, #fef9c3 0%, #fef08a 100%);
+      border-color: #eab308;
     }
 
     .slot-title {
       font-weight: bold;
-      font-size: 1.02rem;
+      font-size: 1.04rem;
       margin-top: 6px;
     }
 
     .slot-sub {
       font-size: 0.78rem;
-      opacity: 0.85;
-      margin-top: 2px;
+      color: #475569;
+      margin-top: 3px;
     }
 
     /* Vues internes */
@@ -152,72 +164,19 @@
       gap: 8px;
     }
 
-    .btn-wii {
-      background: linear-gradient(to bottom, #ffffff, #e2e8f0);
-      border: 2px solid #94a3b8;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-weight: bold;
-      color: #334155;
-      cursor: pointer;
-      text-decoration: none;
-      font-size: 0.88rem;
+    .panel-body {
+      padding: 16px;
     }
 
-    .btn-wii:hover {
-      border-color: #0284c7;
-    }
-
-    /* Liste style Nintendo Channel (2 colonnes avec badge bleu "New") */
-    .nc-list-wrapper {
-      position: relative;
-      padding: 12px 38px;
-      background-color: #f1f5f9;
-    }
-
-    .nc-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border: 2px solid #cbd5e1;
+    .news-card {
       background-color: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
 
-    @media (max-width: 700px) {
-      .nc-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .nc-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid #e2e8f0;
-      cursor: pointer;
-    }
-
-    .nc-item:hover {
-      background-color: #e0f2fe;
-    }
-
-    .nc-thumb {
-      width: 72px;
-      height: 52px;
-      object-fit: cover;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      background-color: #dbeafe;
-      flex-shrink: 0;
-    }
-
-    .nc-platform {
-      font-size: 0.75rem;
-      font-weight: bold;
-      color: #475569;
-    }
-
-    .nc-new-badge {
+    .new-badge {
       display: inline-block;
       background: linear-gradient(to bottom, #38bdf8, #0284c7);
       color: #ffffff;
@@ -225,102 +184,20 @@
       font-weight: bold;
       padding: 1px 10px;
       border-radius: 999px;
-      margin: 2px 0;
+      margin-bottom: 4px;
     }
 
-    .nc-title {
-      font-size: 0.92rem;
-      font-weight: bold;
-      color: #1e293b;
-    }
-
-    .nc-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 30px;
-      height: 42px;
-      border-radius: 8px;
-      border: 2px solid #94a3b8;
-      background: #ffffff;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .nc-arrow.left { left: 4px; }
-    .nc-arrow.right { right: 4px; }
-
-    /* Style Wii Room */
-    .wii-room-stage {
-      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 65%, #d6c7b2 65%, #bfa98e 100%);
-      padding: 20px;
-      text-align: center;
-      border-bottom: 3px solid #94a3b8;
-    }
-
-    .wii-room-screen {
-      display: inline-block;
-      background-color: #38bdf8;
-      color: #ffffff;
-      border: 6px solid #ffffff;
+    .card-box {
+      background-color: #ffffff;
+      border: 2px solid #cbd5e1;
       border-radius: 12px;
-      padding: 18px 34px;
-      font-size: 1.8rem;
-      font-weight: bold;
-      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35);
-    }
-
-    .wii-room-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background-color: #cbd5e1;
-      border-bottom: 2px solid #94a3b8;
-    }
-
-    .room-tab-btn {
-      padding: 10px 6px;
-      border: 1px solid #94a3b8;
-      background-color: #e2e8f0;
-      font-weight: bold;
-      color: #334155;
-      cursor: pointer;
-    }
-
-    .room-tab-btn.active {
-      background-color: #38bdf8;
-      color: #ffffff;
-    }
-
-    /* Style PictoChat (quadrillage vert / gris) */
-    .picto-board {
-      background-color: #f8fafc;
-      background-image:
-        linear-gradient(to right, #dcfce7 1px, transparent 1px),
-        linear-gradient(to bottom, #dcfce7 1px, transparent 1px);
-      background-size: 20px 20px;
-      padding: 14px;
-      border: 3px solid #22c55e;
-      border-radius: 12px;
-      max-height: 280px;
-      overflow-y: auto;
-      margin-bottom: 12px;
-    }
-
-    .picto-msg {
-      background-color: rgba(255, 255, 255, 0.92);
-      border-left: 4px solid #16a34a;
-      padding: 6px 10px;
-      margin-bottom: 8px;
-      border-radius: 4px;
-    }
-
-    .panel-body {
-      padding: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
 
     .form-row {
-      margin-top: 12px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
       border-top: 2px dashed #cbd5e1;
     }
 
@@ -332,20 +209,31 @@
       border: 2px solid #cbd5e1;
       border-radius: 10px;
       font-size: 0.92rem;
-    }
-
-    .card-box {
       background-color: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
     }
 
     video, audio {
       width: 100%;
       margin-top: 10px;
       border-radius: 10px;
+    }
+
+    .ebook-reader {
+      background-color: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      white-space: pre-wrap;
+      max-height: 280px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-weight: bold;
+      margin-top: 6px;
     }
 
     /* Barre inférieure style Menu Wii */
@@ -391,185 +279,185 @@
   </style>
 </head>
 <body>
-  <header class="nintendo-top-bar">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span class="wii-pill-badge">Wii</span>
-      <button type="button" class="btn-wii" onclick="openView('home-view')">Chaînes</button>
-      <button type="button" class="btn-wii" onclick="openView('nintendo-channel-view')">Nintendo Channel</button>
-      <button type="button" class="btn-wii" onclick="openView('wii-room-view')">Wii Room</button>
-      <button type="button" class="btn-wii" onclick="openView('pictochat-view')">PictoChat</button>
+  <header class="top-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="wii-pill">Wii</span>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+      <button type="button" class="btn-wii" onclick="openView('view-news')">ASM News</button>
+      <button type="button" class="btn-wii" onclick="openView('view-music')">Music</button>
+      <button type="button" class="btn-wii" onclick="openView('view-videos')">Videos</button>
+      <button type="button" class="btn-wii" onclick="openView('view-ebook')">E-Book</button>
+      <button type="button" class="btn-wii" onclick="openView('view-downloadables')">Downloadables</button>
+      <button type="button" class="btn-wii" onclick="openView('view-internet')">Internet Channel</button>
+      <button type="button" class="btn-wii" onclick="openView('view-premium')">ASM Premium</button>
     </div>
-    <div class="update-banner">ASM Network • Serveur Actif</div>
-    <div id="page-indicator" class="page-counter">01/02</div>
+    <div id="top-premium-badge" class="status-pill">Mode Standard</div>
   </header>
 
-  <!-- Accueil Menu Wii -->
+  <!-- Accueil : les 7 chaînes -->
   <main id="home-view" class="home-view">
     <div class="wii-grid">
-      <button type="button" class="wii-slot" onclick="openView('nintendo-channel-view')">
-        <div style="font-size:1.7rem;">📺</div>
-        <div class="slot-title">Nintendo Channel</div>
-        <div class="slot-sub">Vidéos &amp; Infos (New)</div>
+      <button type="button" class="wii-slot slot-news" onclick="openView('view-news')">
+        <div style="font-size:1.7rem;">📰</div>
+        <div class="slot-title">ASM News</div>
+        <div class="slot-sub">Publié par ASM Premium</div>
       </button>
 
-      <button type="button" class="wii-slot" onclick="openView('wii-room-view')">
-        <div style="font-size:1.7rem;">🏠</div>
-        <div class="slot-title">Wii Room</div>
-        <div class="slot-sub">Theatre • Shop • Rooms • Shows</div>
-      </button>
-
-      <button type="button" class="wii-slot slot-picto" onclick="openView('pictochat-view')">
-        <div style="font-size:1.7rem;">✏️</div>
-        <div class="slot-title">PictoChat</div>
-        <div class="slot-sub">Messages rapides</div>
-      </button>
-
-      <button type="button" class="wii-slot" onclick="openView('download-view')">
-        <div style="font-size:1.7rem;">📥</div>
-        <div class="slot-title">Download Play</div>
-        <div class="slot-sub">Fichiers &amp; Audio</div>
-      </button>
-
-      <button type="button" class="wii-slot slot-forecast" onclick="openView('nintendo-channel-view')">
-        <div class="slot-title">Forecast &amp; Videos</div>
-        <div class="slot-sub">Actualités ASM</div>
-      </button>
-
-      <button type="button" class="wii-slot slot-news" onclick="openView('nintendo-channel-view')">
-        <div class="slot-title">News Channel</div>
-        <div class="slot-sub">Nouvelles du serveur</div>
-      </button>
-
-      <button type="button" class="wii-slot" onclick="openView('studio-view')">
-        <div style="font-size:1.7rem;">⭐</div>
-        <div class="slot-title">ASM Studio</div>
-        <div class="slot-sub">Poster Vidéo / News / Fichier</div>
-      </button>
-
-      <button type="button" class="wii-slot" onclick="openView('download-view')">
+      <button type="button" class="wii-slot" onclick="openView('view-music')">
         <div style="font-size:1.7rem;">🎵</div>
-        <div class="slot-title">Chaîne Audio</div>
-        <div class="slot-sub">MP3 &amp; Musiques</div>
+        <div class="slot-title">Music</div>
+        <div class="slot-sub">Audio &amp; MP3</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('view-videos')">
+        <div style="font-size:1.7rem;">🎬</div>
+        <div class="slot-title">Videos</div>
+        <div class="slot-sub">Chaîne Vidéo</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('view-ebook')">
+        <div style="font-size:1.7rem;">📖</div>
+        <div class="slot-title">E-Book</div>
+        <div class="slot-sub">Lecture &amp; Livres</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('view-downloadables')">
+        <div style="font-size:1.7rem;">📥</div>
+        <div class="slot-title">Downloadables</div>
+        <div class="slot-sub">Fichiers à télécharger</div>
+      </button>
+
+      <button type="button" class="wii-slot slot-internet" onclick="openView('view-internet')">
+        <div style="font-size:1.7rem;">🌐</div>
+        <div class="slot-title">Internet Channel</div>
+        <div class="slot-sub">Google &amp; DuckDuckGo</div>
+      </button>
+
+      <button type="button" class="wii-slot slot-premium" onclick="openView('view-premium')">
+        <div style="font-size:1.7rem;">⭐</div>
+        <div class="slot-title">ASM Premium</div>
+        <div class="slot-sub">News, Médias &amp; Fichiers</div>
       </button>
     </div>
   </main>
 
-  <!-- Vue style Nintendo Channel -->
-  <section id="nintendo-channel-view" class="channel-view">
+  <!-- 1. ASM News (lecture seule ici, écriture réservée à ASM Premium) -->
+  <section id="view-news" class="channel-view">
     <div class="view-header">
-      <h2>Nintendo Channel — Vidéos &amp; Infos</h2>
+      <h2>ASM News</h2>
       <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
     </div>
-
-    <div class="nc-list-wrapper">
-      <button type="button" class="nc-arrow left" onclick="shiftPage(-1)">◀</button>
-      <div id="nc-items-grid" class="nc-grid"></div>
-      <button type="button" class="nc-arrow right" onclick="shiftPage(1)">▶</button>
-    </div>
-
     <div class="panel-body">
-      <h3 id="nc-player-title">Sélectionne une vidéo ou une news ci-dessus</h3>
-      <video id="nc-video-player" controls></video>
-      <p id="nc-detail-text" style="margin-top:8px;color:#475569;"></p>
+      <p style="margin-bottom:12px;color:#475569;">Seul <strong>ASM Premium</strong> peut publier de nouvelles actus dans ASM News.</p>
+      <div id="news-container"></div>
     </div>
   </section>
 
-  <!-- Vue style Wii Room -->
-  <section id="wii-room-view" class="channel-view">
+  <!-- 2. Music -->
+  <section id="view-music" class="channel-view">
     <div class="view-header">
-      <h2>Wii Room</h2>
+      <h2>Music</h2>
       <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
     </div>
-
-    <div class="wii-room-stage">
-      <div class="wii-room-screen">Wii Room</div>
-    </div>
-
-    <div class="wii-room-tabs">
-      <button type="button" id="tab-Theatre" class="room-tab-btn active" onclick="selectRoomTab('Theatre')">Theatre</button>
-      <button type="button" id="tab-Shop" class="room-tab-btn" onclick="selectRoomTab('Shop')">Shop</button>
-      <button type="button" id="tab-Rooms" class="room-tab-btn" onclick="selectRoomTab('Rooms')">Rooms</button>
-      <button type="button" id="tab-Shows" class="room-tab-btn" onclick="selectRoomTab('Shows')">Shows</button>
-    </div>
-
     <div class="panel-body">
-      <h3 id="room-current-heading">Section : Theatre</h3>
-      <div id="room-posts-container" style="margin-top:10px;"></div>
-
-      <div class="form-row">
-        <strong>Ajouter un post dans cette salle :</strong>
-        <input type="text" id="room-post-title" placeholder="Titre..." />
-        <textarea id="room-post-body" rows="2" placeholder="Message..."></textarea>
-        <button type="button" class="btn-wii" onclick="publishRoomPost()">Publier</button>
-      </div>
+      <p id="music-now-playing" style="font-weight:bold;">Aucune piste sélectionnée</p>
+      <audio id="music-player" controls></audio>
+      <div id="music-container" style="margin-top:12px;"></div>
     </div>
   </section>
 
-  <!-- Vue style PictoChat -->
-  <section id="pictochat-view" class="channel-view">
+  <!-- 3. Videos -->
+  <section id="view-videos" class="channel-view">
     <div class="view-header">
-      <h2>PictoChat</h2>
+      <h2>Videos</h2>
       <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
     </div>
-
     <div class="panel-body">
-      <div id="picto-board" class="picto-board"></div>
-      <div class="form-row" style="border-top:none;padding-top:0;margin-top:0;">
-        <input type="text" id="picto-author" placeholder="Ton pseudo (ex: Mii)" value="Mii" />
-        <input type="text" id="picto-input" placeholder="Écris ton message PictoChat..." onkeydown="if(event.key==='Enter') sendPictoMessage()" />
-        <button type="button" class="btn-wii" onclick="sendPictoMessage()">Envoyer</button>
-      </div>
+      <p id="video-now-playing" style="font-weight:bold;">Aucune vidéo sélectionnée</p>
+      <video id="video-player" controls></video>
+      <div id="video-container" style="margin-top:12px;"></div>
     </div>
   </section>
 
-  <!-- Vue Téléchargements & Audio -->
-  <section id="download-view" class="channel-view">
+  <!-- 4. E-Book -->
+  <section id="view-ebook" class="channel-view">
     <div class="view-header">
-      <h2>Download Play &amp; Chaîne Audio</h2>
+      <h2>E-Book</h2>
       <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
     </div>
-
     <div class="panel-body">
-      <h3>Lecteur Audio / MP3</h3>
-      <audio id="wii-audio-player" controls></audio>
-      <div id="audio-list" style="margin-top:10px;"></div>
-
-      <h3 style="margin-top:16px;">Fichiers à télécharger</h3>
-      <div id="download-list" style="margin-top:10px;"></div>
+      <div id="ebook-container"></div>
+      <div id="ebook-reader-box" class="ebook-reader">Sélectionne un E-Book ci-dessus pour le lire ici.</div>
     </div>
   </section>
 
-  <!-- Vue Studio (envoi de vidéos, news et fichiers vers le serveur) -->
-  <section id="studio-view" class="channel-view">
+  <!-- 5. Downloadables -->
+  <section id="view-downloadables" class="channel-view">
     <div class="view-header">
-      <h2>ASM Studio — Envoyer sur le serveur</h2>
+      <h2>Downloadables</h2>
       <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
     </div>
-
     <div class="panel-body">
-      <div class="form-row" style="border-top:none;margin-top:0;padding-top:0;">
-        <strong>Ajouter une news / vidéo style Nintendo Channel :</strong>
-        <select id="studio-platform">
-          <option value="Wii">Wii</option>
-          <option value="Nintendo DS">Nintendo DS</option>
-          <option value="ASM">ASM</option>
-        </select>
-        <input type="text" id="studio-news-title" placeholder="Titre (ex: Nintendo Week 9/14)..." />
-        <textarea id="studio-news-body" rows="2" placeholder="Description..."></textarea>
-        <button type="button" class="btn-wii" onclick="publishNews()">Publier la news</button>
+      <div id="downloadables-container"></div>
+    </div>
+  </section>
+
+  <!-- 6. Internet Channel -->
+  <section id="view-internet" class="channel-view">
+    <div class="view-header">
+      <h2>Internet Channel</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+    <div class="panel-body">
+      <input type="text" id="internet-query" placeholder="Recherche web..." style="width:100%;padding:8px 10px;border:2px solid #94a3b8;border-radius:10px;margin-bottom:8px;" onkeydown="if(event.key==='Enter') runSearch()" />
+      <select id="internet-engine" style="padding:8px 10px;border:2px solid #94a3b8;border-radius:10px;margin-right:6px;">
+        <option value="google">Google</option>
+        <option value="duckduckgo">DuckDuckGo</option>
+      </select>
+      <button type="button" class="btn-wii" onclick="runSearch()">Rechercher</button>
+      <div id="history-container" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- 7. ASM Premium (seul endroit pour poster des News, Musiques, Vidéos, E-Books et Downloadables) -->
+  <section id="view-premium" class="channel-view">
+    <div class="view-header">
+      <h2>ASM Premium</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+    <div class="panel-body">
+      <div id="premium-login-box">
+        <p>Entre le mot de passe <strong>ASM Premium</strong> pour publier des news et envoyer du contenu :</p>
+        <div class="form-row" style="border-top:none;margin-top:4px;padding-top:4px;">
+          <input type="password" id="premium-pass" placeholder="Mot de passe..." onkeydown="if(event.key==='Enter') loginPremium()" />
+          <button type="button" class="btn-wii" onclick="loginPremium()">Débloquer ASM Premium</button>
+          <div id="premium-err" class="error-msg"></div>
+        </div>
       </div>
 
-      <div class="form-row">
-        <strong>Envoyer un fichier (Vidéo, MP3/Audio, ou Téléchargement) :</strong>
-        <input type="text" id="studio-file-title" placeholder="Titre affiché (optionnel)..." />
-        <input type="file" id="studio-file-input" />
-        <select id="studio-file-category">
-          <option value="video">Vidéo (Nintendo Channel)</option>
-          <option value="audio">Audio / MP3</option>
-          <option value="downloadable">Téléchargement (Download Play)</option>
-        </select>
-        <button type="button" class="btn-wii" onclick="uploadMedia()">Envoyer au serveur</button>
-        <div id="studio-status" style="margin-top:6px;font-weight:bold;color:#0284c7;"></div>
+      <div id="premium-controls" style="display:none;">
+        <p style="color:#15803d;font-weight:bold;">ASM Premium débloqué !</p>
+
+        <div class="form-row">
+          <strong>Publier une news (apparaît dans ASM News) :</strong>
+          <input type="text" id="news-title" placeholder="Titre de la news..." />
+          <textarea id="news-body" rows="3" placeholder="Contenu de la news..."></textarea>
+          <button type="button" class="btn-wii" onclick="publishNews()">Publier dans ASM News</button>
+        </div>
+
+        <div class="form-row">
+          <strong>Envoyer un fichier (Music, Videos, E-Book, Downloadables) :</strong>
+          <input type="text" id="file-title" placeholder="Titre (optionnel)..." />
+          <input type="file" id="file-input" />
+          <select id="file-category">
+            <option value="music">Music (Audio / MP3)</option>
+            <option value="videos">Videos</option>
+            <option value="ebook">E-Book</option>
+            <option value="downloadables">Downloadables</option>
+          </select>
+          <button type="button" class="btn-wii" onclick="uploadToChannel()">Envoyer sur le serveur</button>
+          <div id="upload-status" style="margin-top:6px;font-weight:bold;color:#0284c7;"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -580,14 +468,13 @@
       <div id="clock-hm">12:00</div>
       <div id="clock-md">Dim. 13/12</div>
     </div>
-    <button type="button" class="wii-circle-btn" onclick="openView('studio-view')">+</button>
+    <button type="button" class="wii-circle-btn" onclick="openView('view-premium')">★</button>
   </footer>
 
   <script>
-    var currentRoomTab = "Theatre";
-    var currentPage = 0;
-    var itemsPerPage = 6;
-    var serverState = { news: [], posts: [], media: [], pictochat: [] };
+    var ASM_PREMIUM_PASS = "LEKEBABWII";
+    var isPremium = false;
+    var stateData = { news: [], media: [], history: [] };
 
     function escapeHtml(str) {
       return String(str)
@@ -597,276 +484,86 @@
         .replace(/"/g, "&quot;");
     }
 
-    function openView(viewId) {
+    function openView(id) {
       var home = document.getElementById("home-view");
       if (home) home.style.display = "none";
-
       var views = document.getElementsByClassName("channel-view");
       for (var i = 0; i < views.length; i++) {
         views[i].className = "channel-view";
       }
-
-      if (viewId === "home-view") {
+      if (id === "home-view") {
         if (home) home.style.display = "block";
         return;
       }
-
-      var target = document.getElementById(viewId);
+      var target = document.getElementById(id);
       if (target) target.className = "channel-view active";
     }
 
-    function postJson(url, payload, callback) {
+    function loginPremium() {
+      var input = document.getElementById("premium-pass");
+      var err = document.getElementById("premium-err");
+      if (!input || !err) return;
+      if (input.value === ASM_PREMIUM_PASS) {
+        isPremium = true;
+        err.innerHTML = "";
+        document.getElementById("premium-login-box").style.display = "none";
+        document.getElementById("premium-controls").style.display = "block";
+        var badge = document.getElementById("top-premium-badge");
+        if (badge) {
+          badge.innerHTML = "ASM Premium Activé";
+          badge.className = "status-pill premium-on";
+        }
+      } else {
+        err.innerHTML = "Mot de passe incorrect.";
+      }
+    }
+
+    function postJson(url, payload, cb) {
       var xhr = new XMLHttpRequest();
       xhr.open("POST", url, true);
       xhr.setRequestHeader("Content-Type", "application/json; charset=utf-8");
       xhr.onreadystatechange = function() {
         if (xhr.readyState === 4) {
           if (xhr.status >= 200 && xhr.status < 300) {
-            try { callback(null, JSON.parse(xhr.responseText)); } catch (e) { callback(e); }
+            try { cb(null, JSON.parse(xhr.responseText)); } catch (e) { cb(e); }
           } else {
-            callback(new Error("Erreur " + xhr.status));
+            cb(new Error("Erreur " + xhr.status));
           }
         }
       };
       xhr.send(JSON.stringify(payload));
     }
 
-    function getCombinedNcEntries() {
-      var entries = [];
-      var vids = (serverState.media || []).filter(function(m) { return m.category === "video"; });
-      for (var i = 0; i < vids.length; i++) {
-        entries.push({
-          platform: vids[i].platform || "Wii",
-          title: vids[i].title || vids[i].name,
-          body: "Vidéo hébergée sur le serveur ASM Network",
-          videoUrl: vids[i].url,
-          thumbUrl: ""
-        });
-      }
-      var news = serverState.news || [];
-      for (var j = 0; j < news.length; j++) {
-        entries.push({
-          platform: news[j].platform || "Wii",
-          title: news[j].title,
-          body: news[j].body,
-          videoUrl: "",
-          thumbUrl: news[j].thumbUrl || ""
-        });
-      }
-      return entries;
-    }
-
-    function renderNintendoChannel() {
-      var grid = document.getElementById("nc-items-grid");
-      if (!grid) return;
-      grid.innerHTML = "";
-
-      var entries = getCombinedNcEntries();
-      var totalPages = Math.max(1, Math.ceil(entries.length / itemsPerPage));
-      if (currentPage >= totalPages) currentPage = 0;
-      if (currentPage < 0) currentPage = totalPages - 1;
-
-      var ind = document.getElementById("page-indicator");
-      if (ind) {
-        var curStr = (currentPage + 1 < 10 ? "0" : "") + (currentPage + 1);
-        var totStr = (totalPages < 10 ? "0" : "") + totalPages;
-        ind.innerHTML = curStr + "/" + totStr;
-      }
-
-      var start = currentPage * itemsPerPage;
-      var slice = entries.slice(start, start + itemsPerPage);
-
-      if (slice.length === 0) {
-        grid.innerHTML = "<div style='padding:18px;grid-column:1/-1;'>Aucune vidéo ou news pour le moment. Va dans <strong>ASM Studio</strong> pour en ajouter.</div>";
-        return;
-      }
-
-      for (var i = 0; i < slice.length; i++) {
-        (function(entry) {
-          var row = document.createElement("div");
-          row.className = "nc-item";
-          var thumbHtml = entry.thumbUrl
-            ? "<img class='nc-thumb' src='" + escapeHtml(entry.thumbUrl) + "' alt='' />"
-            : "<div class='nc-thumb' style='display:flex;align-items:center;justify-content:center;font-size:1.3rem;'>🎬</div>";
-
-          row.innerHTML =
-            thumbHtml +
-            "<div>" +
-              "<div class='nc-platform'>" + escapeHtml(entry.platform) + "</div>" +
-              "<div class='nc-new-badge'>New</div>" +
-              "<div class='nc-title'>" + escapeHtml(entry.title) + "</div>" +
-            "</div>";
-
-          row.onclick = function() {
-            var label = document.getElementById("nc-player-title");
-            var detail = document.getElementById("nc-detail-text");
-            var vPlayer = document.getElementById("nc-video-player");
-            if (label) label.innerHTML = escapeHtml(entry.title);
-            if (detail) detail.innerHTML = escapeHtml(entry.body);
-            if (vPlayer && entry.videoUrl) {
-              vPlayer.src = entry.videoUrl;
-              try { vPlayer.play(); } catch (e) {}
-            }
-          };
-
-          grid.appendChild(row);
-        })(slice[i]);
-      }
-    }
-
-    function shiftPage(delta) {
-      currentPage += delta;
-      renderNintendoChannel();
-    }
-
-    function selectRoomTab(tabName) {
-      currentRoomTab = tabName;
-      var tabs = ["Theatre", "Shop", "Rooms", "Shows"];
-      for (var i = 0; i < tabs.length; i++) {
-        var btn = document.getElementById("tab-" + tabs[i]);
-        if (btn) btn.className = "room-tab-btn" + (tabs[i] === tabName ? " active" : "");
-      }
-      var h = document.getElementById("room-current-heading");
-      if (h) h.innerHTML = "Section : " + escapeHtml(tabName);
-      renderRoomPosts();
-    }
-
-    function renderRoomPosts() {
-      var container = document.getElementById("room-posts-container");
-      if (!container) return;
-      container.innerHTML = "";
-      var list = (serverState.posts || []).filter(function(p) {
-        return (p.room || "Rooms") === currentRoomTab;
-      });
-      if (list.length === 0) {
-        container.innerHTML = "<p style='color:#64748b;'>Aucun post dans " + escapeHtml(currentRoomTab) + ".</p>";
-        return;
-      }
-      for (var i = 0; i < list.length; i++) {
-        var box = document.createElement("div");
-        box.className = "card-box";
-        box.innerHTML = "<strong>" + escapeHtml(list[i].title) + "</strong><p style='margin-top:4px;'>" + escapeHtml(list[i].body) + "</p>";
-        container.appendChild(box);
-      }
-    }
-
-    function publishRoomPost() {
-      var tEl = document.getElementById("room-post-title");
-      var bEl = document.getElementById("room-post-body");
-      if (!tEl || !bEl || !tEl.value || !bEl.value) return;
-
-      postJson("/api/posts", {
-        room: currentRoomTab,
-        title: tEl.value,
-        body: bEl.value
-      }, function(err, res) {
-        if (err || !res || !res.item) return;
-        serverState.posts.unshift(res.item);
-        renderRoomPosts();
-        tEl.value = "";
-        bEl.value = "";
-      });
-    }
-
-    function renderPictochat() {
-      var board = document.getElementById("picto-board");
-      if (!board) return;
-      board.innerHTML = "";
-      var msgs = serverState.pictochat || [];
-      if (msgs.length === 0) {
-        board.innerHTML = "<p style='color:#64748b;'>Aucun message PictoChat pour l'instant.</p>";
-        return;
-      }
-      for (var i = 0; i < msgs.length; i++) {
-        var div = document.createElement("div");
-        div.className = "picto-msg";
-        div.innerHTML = "<strong>" + escapeHtml(msgs[i].author || "Mii") + " :</strong> " + escapeHtml(msgs[i].text);
-        board.appendChild(div);
-      }
-      board.scrollTop = board.scrollHeight;
-    }
-
-    function sendPictoMessage() {
-      var aEl = document.getElementById("picto-author");
-      var iEl = document.getElementById("picto-input");
-      if (!iEl || !iEl.value) return;
-
-      postJson("/api/pictochat", {
-        author: (aEl && aEl.value) ? aEl.value : "Mii",
-        text: iEl.value
-      }, function(err, res) {
-        if (err || !res || !res.item) return;
-        serverState.pictochat.push(res.item);
-        renderPictochat();
-        iEl.value = "";
-      });
-    }
-
-    function renderAudioAndDownloads() {
-      var audioList = document.getElementById("audio-list");
-      var dlList = document.getElementById("download-list");
-      var aPlayer = document.getElementById("wii-audio-player");
-      if (audioList) audioList.innerHTML = "";
-      if (dlList) dlList.innerHTML = "";
-
-      var media = serverState.media || [];
-      for (var i = 0; i < media.length; i++) {
-        (function(item) {
-          if (item.category === "audio" && audioList) {
-            var row = document.createElement("div");
-            row.className = "card-box";
-            row.style.cursor = "pointer";
-            row.innerHTML = "🎵 <strong>" + escapeHtml(item.title || item.name) + "</strong>";
-            row.onclick = function() {
-              if (aPlayer) {
-                aPlayer.src = item.url;
-                try { aPlayer.play(); } catch (e) {}
-              }
-            };
-            audioList.appendChild(row);
-          } else if (dlList) {
-            var dl = document.createElement("div");
-            dl.className = "card-box";
-            dl.innerHTML =
-              "<strong>" + escapeHtml(item.name) + "</strong> (" + Math.round((item.size || 0) / 1024) + " Ko) " +
-              "<a class='btn-wii' href='" + item.url + "' download='" + escapeHtml(item.name) + "'>Télécharger</a>";
-            dlList.appendChild(dl);
-          }
-        })(media[i]);
-      }
-    }
-
     function publishNews() {
-      var pEl = document.getElementById("studio-platform");
-      var tEl = document.getElementById("studio-news-title");
-      var bEl = document.getElementById("studio-news-body");
+      if (!isPremium) return;
+      var tEl = document.getElementById("news-title");
+      var bEl = document.getElementById("news-body");
       if (!tEl || !bEl || !tEl.value || !bEl.value) return;
 
       postJson("/api/news", {
-        platform: pEl ? pEl.value : "Wii",
+        platform: "ASM Premium",
         title: tEl.value,
         body: bEl.value
       }, function(err, res) {
         if (err || !res || !res.item) return;
-        serverState.news.unshift(res.item);
-        renderNintendoChannel();
+        stateData.news.unshift(res.item);
+        renderNews();
         tEl.value = "";
         bEl.value = "";
       });
     }
 
-    function uploadMedia() {
-      var fInput = document.getElementById("studio-file-input");
-      var tInput = document.getElementById("studio-file-title");
-      var cSelect = document.getElementById("studio-file-category");
-      var pSelect = document.getElementById("studio-platform");
-      var status = document.getElementById("studio-status");
-      if (!fInput || !fInput.files || !fInput.files[0] || !window.FileReader) return;
+    function uploadToChannel() {
+      if (!isPremium) return;
+      var fEl = document.getElementById("file-input");
+      var tEl = document.getElementById("file-title");
+      var cEl = document.getElementById("file-category");
+      var status = document.getElementById("upload-status");
+      if (!fEl || !fEl.files || !fEl.files[0] || !window.FileReader) return;
 
-      var file = fInput.files[0];
-      var category = cSelect ? cSelect.value : "downloadable";
-      var title = (tInput && tInput.value) ? tInput.value : file.name;
-      var platform = pSelect ? pSelect.value : "Wii";
+      var file = fEl.files[0];
+      var category = cEl ? cEl.value : "downloadables";
+      var title = (tEl && tEl.value) ? tEl.value : file.name;
 
       if (status) status.innerHTML = "Envoi vers le serveur...";
       var reader = new FileReader();
@@ -874,7 +571,6 @@
         postJson("/api/upload", {
           fileName: file.name,
           category: category,
-          platform: platform,
           title: title,
           base64Data: reader.result
         }, function(err, res) {
@@ -882,15 +578,146 @@
             if (status) status.innerHTML = "Erreur lors de l'envoi.";
             return;
           }
-          serverState.media.unshift(res.item);
-          renderNintendoChannel();
-          renderAudioAndDownloads();
-          if (status) status.innerHTML = "Enregistré sur le serveur !";
-          fInput.value = "";
-          if (tInput) tInput.value = "";
+          stateData.media.unshift(res.item);
+          renderMediaChannels();
+          if (status) status.innerHTML = "Ajouté dans " + category + " !";
+          fEl.value = "";
+          if (tEl) tEl.value = "";
         });
       };
       reader.readAsDataURL(file);
+    }
+
+    function runSearch() {
+      var qEl = document.getElementById("internet-query");
+      var eEl = document.getElementById("internet-engine");
+      if (!qEl || !eEl || !qEl.value) return;
+      var query = qEl.value;
+      var engine = eEl.value;
+      var url = engine === "duckduckgo"
+        ? "https://duckduckgo.com/?q=" + encodeURIComponent(query)
+        : "https://www.google.com/search?q=" + encodeURIComponent(query);
+
+      try { window.open(url, "_blank"); } catch (e) {}
+      postJson("/api/history", { query: query, engine: engine }, function(err, res) {
+        if (!err && res && res.item) {
+          stateData.history.unshift(res.item);
+          renderHistory();
+        }
+      });
+      qEl.value = "";
+    }
+
+    function renderNews() {
+      var box = document.getElementById("news-container");
+      if (!box) return;
+      box.innerHTML = "";
+      var list = stateData.news || [];
+      if (list.length === 0) {
+        box.innerHTML = "<div class='card-box'>Aucune news publiée pour le moment.</div>";
+        return;
+      }
+      for (var i = 0; i < list.length; i++) {
+        var card = document.createElement("div");
+        card.className = "news-card";
+        card.innerHTML =
+          "<span class='new-badge'>ASM Premium</span>" +
+          "<h3>" + escapeHtml(list[i].title) + "</h3>" +
+          "<p style='margin-top:4px;'>" + escapeHtml(list[i].body) + "</p>";
+        box.appendChild(card);
+      }
+    }
+
+    function renderMediaChannels() {
+      var musicBox = document.getElementById("music-container");
+      var videoBox = document.getElementById("video-container");
+      var ebookBox = document.getElementById("ebook-container");
+      var dlBox = document.getElementById("downloadables-container");
+      var mPlayer = document.getElementById("music-player");
+      var vPlayer = document.getElementById("video-player");
+
+      if (musicBox) musicBox.innerHTML = "";
+      if (videoBox) videoBox.innerHTML = "";
+      if (ebookBox) ebookBox.innerHTML = "";
+      if (dlBox) dlBox.innerHTML = "";
+
+      var media = stateData.media || [];
+      for (var i = 0; i < media.length; i++) {
+        (function(item) {
+          if (item.category === "music" && musicBox) {
+            var mRow = document.createElement("div");
+            mRow.className = "card-box";
+            mRow.style.cursor = "pointer";
+            mRow.innerHTML = "🎵 <strong>" + escapeHtml(item.title || item.name) + "</strong>";
+            mRow.onclick = function() {
+              if (mPlayer) {
+                mPlayer.src = item.url;
+                try { mPlayer.play(); } catch (e) {}
+              }
+              var lbl = document.getElementById("music-now-playing");
+              if (lbl) lbl.innerHTML = "Lecture : " + escapeHtml(item.title || item.name);
+            };
+            musicBox.appendChild(mRow);
+          } else if (item.category === "videos" && videoBox) {
+            var vRow = document.createElement("div");
+            vRow.className = "card-box";
+            vRow.style.cursor = "pointer";
+            vRow.innerHTML = "🎬 <strong>" + escapeHtml(item.title || item.name) + "</strong>";
+            vRow.onclick = function() {
+              if (vPlayer) {
+                vPlayer.src = item.url;
+                try { vPlayer.play(); } catch (e) {}
+              }
+              var lbl = document.getElementById("video-now-playing");
+              if (lbl) lbl.innerHTML = "Lecture : " + escapeHtml(item.title || item.name);
+            };
+            videoBox.appendChild(vRow);
+          } else if (item.category === "ebook" && ebookBox) {
+            var eRow = document.createElement("div");
+            eRow.className = "card-box";
+            eRow.innerHTML =
+              "📖 <strong>" + escapeHtml(item.title || item.name) + "</strong> " +
+              "<button type='button' class='btn-wii'>Lire</button> " +
+              "<a class='btn-wii' href='" + item.url + "' download='" + escapeHtml(item.name) + "'>Télécharger</a>";
+            eRow.querySelector("button").onclick = function() {
+              var reader = document.getElementById("ebook-reader-box");
+              if (!reader) return;
+              reader.innerHTML = "Chargement de " + escapeHtml(item.name) + "...";
+              var xhr = new XMLHttpRequest();
+              xhr.open("GET", item.url, true);
+              xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4) {
+                  reader.innerHTML = xhr.status === 200
+                    ? escapeHtml(xhr.responseText)
+                    : "Aperçu indisponible pour ce format ; utilise Télécharger.";
+                }
+              };
+              xhr.send();
+            };
+            ebookBox.appendChild(eRow);
+          } else if (dlBox) {
+            var dRow = document.createElement("div");
+            dRow.className = "card-box";
+            dRow.innerHTML =
+              "📥 <strong>" + escapeHtml(item.title || item.name) + "</strong> (" + Math.round((item.size || 0) / 1024) + " Ko) " +
+              "<a class='btn-wii' href='" + item.url + "' download='" + escapeHtml(item.name) + "'>Télécharger</a>";
+            dlBox.appendChild(dRow);
+          }
+        })(media[i]);
+      }
+    }
+
+    function renderHistory() {
+      var box = document.getElementById("history-container");
+      if (!box) return;
+      box.innerHTML = "";
+      var list = stateData.history || [];
+      for (var i = 0; i < list.length; i++) {
+        var row = document.createElement("div");
+        row.className = "card-box";
+        row.innerHTML = "<strong>" + escapeHtml(list[i].query) + "</strong> (" + escapeHtml(list[i].engine) + ")";
+        box.appendChild(row);
+      }
     }
 
     function loadState() {
@@ -899,11 +726,10 @@
       xhr.onreadystatechange = function() {
         if (xhr.readyState === 4 && xhr.status === 200) {
           try {
-            serverState = JSON.parse(xhr.responseText);
-            renderNintendoChannel();
-            renderRoomPosts();
-            renderPictochat();
-            renderAudioAndDownloads();
+            stateData = JSON.parse(xhr.responseText);
+            renderNews();
+            renderMediaChannels();
+            renderHistory();
           } catch (e) {}
         }
       };
