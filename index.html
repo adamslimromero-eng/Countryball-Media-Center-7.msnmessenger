@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Menu Wii - ASM Network</title>
+  <title>Wii Channel &amp; Room — ASM Network</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,728 +13,581 @@
     }
 
     body {
-      background-color: #eef3f8;
-      color: #4a5568;
+      background-color: #e8eef4;
+      color: #334155;
       min-height: 100vh;
-      overflow-x: hidden;
     }
 
-    body.mode-wii-360 {
-      background-color: #e6edf5;
+    /* Barre supérieure style Nintendo Channel */
+    .nintendo-top-bar {
+      background: linear-gradient(to bottom, #f8fafc, #cbd5e1);
+      border-bottom: 3px solid #94a3b8;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
-    body.mode-wii-360 .wii-channel,
-    body.mode-wii-360 .wii-btn,
-    body.mode-wii-360 .opera-bubble-btn {
-      box-shadow: none;
-    }
-
-    body.mode-ps4-wiiu .wii-channel {
-      border-width: 4px;
-      height: 155px;
-    }
-
-    body.mode-modern .wii-channel:hover,
-    body.mode-modern .wii-channel:focus {
-      border-color: #38bdf8;
-    }
-
-    .page-wrapper {
-      min-height: 100vh;
-      padding-bottom: 24px;
-    }
-
-    .wii-header {
-      text-align: center;
-      padding: 16px 12px 6px;
-    }
-
-    .wii-header h1 {
-      font-size: 1.65rem;
-      color: #475569;
-      letter-spacing: 1px;
-    }
-
-    .device-selector-bar {
-      max-width: 1060px;
-      width: 92%;
-      margin: 8px auto;
-      background-color: #ffffff;
-      border: 3px solid #cbd5e1;
-      border-radius: 20px;
-      padding: 10px 14px;
-      text-align: center;
-    }
-
-    .device-label {
-      font-size: 0.9rem;
-      font-weight: bold;
-      color: #334155;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .device-btn {
-      background-color: #f1f5f9;
-      border: 3px solid #94a3b8;
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      color: #334155;
-      cursor: pointer;
-      margin: 3px 4px;
-      display: inline-block;
-    }
-
-    .device-btn.active-device {
-      background-color: #bae6fd;
-      border-color: #0284c7;
-      color: #0f172a;
-    }
-
-    .premium-badge {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      background-color: #e2e8f0;
-      color: #475569;
-    }
-
-    .premium-badge.unlocked {
-      background-color: #fef08a;
-      color: #854d0e;
-      border: 2px solid #eab308;
-    }
-
-    .wii-opera-bar {
-      max-width: 1060px;
-      width: 92%;
-      margin: 10px auto;
-      background-color: #e8eff6;
-      border: 3px solid #cbd5e1;
-      border-radius: 24px;
-      padding: 10px 14px;
-      text-align: center;
-    }
-
-    .opera-bubble-btn {
-      background-color: #bae6fd;
-      border: 2px solid #0284c7;
-      color: #0f172a;
-      font-weight: bold;
-      font-size: 0.85rem;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      margin: 3px 4px;
-      display: inline-block;
-      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.2);
-    }
-
-    .opera-search-input {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 2px solid #94a3b8;
-      font-size: 0.85rem;
-      background-color: #ffffff;
-      margin: 4px;
-      min-width: 210px;
-    }
-
-    .channels-grid {
-      max-width: 1080px;
-      width: 94%;
-      margin: 14px auto 20px;
-      text-align: center;
-    }
-
-    .wii-channel {
-      background-color: #ffffff;
-      border: 4px solid #b8c6d8;
-      border-radius: 28px;
-      width: 235px;
-      height: 145px;
-      margin: 10px;
-      padding: 12px;
-      display: inline-block;
-      vertical-align: top;
-      cursor: pointer;
-      text-decoration: none;
-      color: #3b4859;
-      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
-    }
-
-    .wii-channel.premium-channel {
-      border-color: #eab308;
-      background-color: #fef9c3;
-    }
-
-    .wii-channel:hover, .wii-channel:focus {
-      border-color: #38bdf8;
-    }
-
-    .channel-icon {
-      font-size: 2.3rem;
-      margin-bottom: 6px;
-      height: 44px;
-      line-height: 44px;
-    }
-
-    .wii-internet-svg {
-      width: 42px;
-      height: 42px;
-      vertical-align: middle;
-    }
-
-    .channel-title {
-      font-size: 1.12rem;
-      font-weight: bold;
-      color: #334155;
-    }
-
-    .channel-sub {
-      font-size: 0.84rem;
-      color: #64748b;
-      margin-top: 4px;
-    }
-
-    .section-view {
-      display: none;
-      max-width: 960px;
-      width: 92%;
-      margin: 14px auto 26px;
-      background-color: #ffffff;
-      border: 4px solid #b8c6d8;
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
-    }
-
-    .section-view.active {
-      display: block;
-    }
-
-    .section-header {
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-    }
-
-    .section-header h2 {
-      color: #0284c7;
-      font-size: 1.4rem;
-      display: inline-block;
-      margin-right: 12px;
-    }
-
-    .wii-btn {
-      background-color: #e2e8f0;
-      border: 3px solid #94a3b8;
-      border-radius: 999px;
-      padding: 7px 18px;
-      font-size: 0.9rem;
-      font-weight: bold;
-      color: #334155;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-      margin: 3px;
-    }
-
-    .wii-btn:hover, .wii-btn:focus {
-      border-color: #38bdf8;
-    }
-
-    .nintendo-channel-banner {
-      background-color: #0284c7;
+    .wii-pill-badge {
+      background-color: #475569;
       color: #ffffff;
-      border-radius: 20px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-    }
-
-    .nintendo-news-card {
-      background-color: #f8fafc;
-      border: 3px solid #cbd5e1;
-      border-radius: 22px;
-      overflow: hidden;
-      width: 270px;
-      margin: 10px;
-      display: inline-block;
-      vertical-align: top;
-      text-align: left;
-    }
-
-    .nintendo-news-card.premium-news {
-      border-color: #eab308;
-      background-color: #fefce8;
-    }
-
-    .news-thumb {
-      height: 150px;
-      background-color: #e0f2fe;
-      text-align: center;
-      line-height: 150px;
-      border-bottom: 2px solid #e2e8f0;
-      overflow: hidden;
-    }
-
-    .news-thumb img {
-      width: 100%;
-      height: 150px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .news-card-body {
-      padding: 14px;
-    }
-
-    .news-badge {
-      display: inline-block;
-      font-size: 0.75rem;
       font-weight: bold;
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
-      background-color: #e0f2fe;
-      color: #0369a1;
-      margin-bottom: 6px;
-    }
-
-    .premium-news .news-badge {
-      background-color: #fef08a;
-      color: #854d0e;
-      border: 1px solid #eab308;
-    }
-
-    .news-card-body h3 {
-      color: #1e293b;
-      font-size: 1.1rem;
-      margin-bottom: 6px;
-    }
-
-    .news-card-body p {
-      color: #475569;
-      font-size: 0.92rem;
-    }
-
-    .empty-news-msg {
-      color: #64748b;
-      font-size: 0.95rem;
-      padding: 12px 4px;
-    }
-
-    .wii-search-panel {
-      background-color: #f0f9ff;
-      border: 3px solid #bae6fd;
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .wii-search-row {
-      margin-top: 10px;
-    }
-
-    .wii-search-row input, .wii-search-row select {
-      padding: 9px 12px;
+      font-size: 0.9rem;
       border: 2px solid #94a3b8;
-      border-radius: 14px;
-      font-size: 0.95rem;
-      background-color: #ffffff;
-      margin: 4px 6px 4px 0;
     }
 
-    .search-history-list {
-      list-style: none;
-      margin-top: 10px;
-    }
-
-    .search-history-list li {
-      padding: 10px 14px;
-      background-color: #f8fafc;
+    .update-banner {
+      background-color: #e2e8f0;
       border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      margin-bottom: 8px;
-    }
-
-    .post-card, .dl-item {
-      background-color: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .form-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 2px dashed #cbd5e1;
-    }
-
-    .form-box input, .form-box textarea, .form-box select, .login-row input {
-      padding: 9px 12px;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      width: 100%;
-      margin-top: 8px;
-      margin-bottom: 8px;
-      display: block;
-      background-color: #ffffff;
-    }
-
-    video {
-      width: 100%;
-      max-height: 420px;
-      background-color: #0f172a;
-      border-radius: 16px;
-      border: 3px solid #cbd5e1;
-      margin-top: 10px;
-    }
-
-    audio {
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .playlist {
-      list-style: none;
-      margin-top: 12px;
-    }
-
-    .playlist li {
-      padding: 10px 14px;
-      background-color: #f1f5f9;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-
-    .playlist li:hover {
-      border-color: #38bdf8;
-      background-color: #e0f2fe;
-    }
-
-    .wii-footer {
-      background-color: #cbd5e1;
-      border-top: 3px solid #94a3b8;
-      padding: 12px 20px;
-      text-align: center;
-    }
-
-    .wii-round-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background-color: #ffffff;
-      border: 4px solid #94a3b8;
-      font-weight: bold;
       color: #475569;
-      cursor: pointer;
-      display: inline-block;
-      vertical-align: middle;
-      margin: 0 8px;
-    }
-
-    .music-toggle-pill {
-      background-color: #ffffff;
-      border: 3px solid #94a3b8;
-      border-radius: 999px;
-      padding: 7px 14px;
+      padding: 4px 14px;
+      border-radius: 10px;
       font-size: 0.85rem;
       font-weight: bold;
-      color: #334155;
-      cursor: pointer;
-      display: inline-block;
-      vertical-align: middle;
-      margin: 4px;
     }
 
-    .clock-box {
-      display: inline-block;
-      vertical-align: middle;
-      margin: 4px 16px;
-    }
-
-    #wii-time {
-      font-size: 1.4rem;
+    .page-counter {
+      font-size: 1.1rem;
       font-weight: bold;
-      color: #334155;
-    }
-
-    #wii-date {
-      font-size: 0.88rem;
       color: #475569;
     }
 
-    .error-msg {
-      color: #dc2626;
-      font-weight: bold;
-      margin-top: 8px;
+    /* Grille de chaînes style Menu Wii */
+    .home-view {
+      max-width: 1040px;
+      margin: 18px auto 86px;
+      padding: 0 12px;
     }
-  </style>
-</head>
-<body class="mode-modern">
-  <div class="page-wrapper">
-    <audio id="wii-menu-bgm" src="wii_menu_theme.mp3" loop preload="none"></audio>
 
-    <div class="wii-header">
-      <h1>Menu Wii — ASM Network</h1>
-      <div id="premium-status" class="premium-badge">Mode Standard</div>
-    </div>
+    .wii-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
 
-    <div class="device-selector-bar">
-      <span class="device-label">Choisis ton navigateur :</span>
-      <button type="button" id="btn-dev-modern" class="device-btn active-device" onclick="setBrowserMode('modern')">Mobile ou Ordinateur</button>
-      <button type="button" id="btn-dev-wii360" class="device-btn" onclick="setBrowserMode('wii-360')">Nintendo Wii ou Xbox 360</button>
-      <button type="button" id="btn-dev-ps4wiiu" class="device-btn" onclick="setBrowserMode('ps4-wiiu')">PS4 ou Wii U</button>
-    </div>
-
-    <div class="wii-opera-bar">
-      <button type="button" class="opera-bubble-btn" onclick="openSection('asm-internet-channel')">La chaîne ASM internet</button>
-      <button type="button" class="opera-bubble-btn" onclick="openSection('asm-news')">ASM News</button>
-      <button type="button" class="opera-bubble-btn" onclick="openSection('asm-premium')">ASM Premium</button>
-      <input type="text" id="channel-filter-input" class="opera-search-input" placeholder="Filtrer une chaîne..." onkeyup="filterChannels()" />
-    </div>
-
-    <div id="home-grid" class="channels-grid">
-      <button type="button" class="wii-channel" data-name="asm news actualites infos chaine" onclick="openSection('asm-news')">
-        <div class="channel-icon">📺</div>
-        <div class="channel-title">ASM News</div>
-        <div class="channel-sub">Actualités ASM Premium</div>
-      </button>
-
-      <button type="button" class="wii-channel" data-name="la chaine asm internet google duckduckgo" onclick="openSection('asm-internet-channel')">
-        <div class="channel-icon">
-          <svg class="wii-internet-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="32" cy="32" r="26" fill="#38bdf8" stroke="#0284c7" stroke-width="3" />
-            <ellipse cx="32" cy="32" rx="13" ry="26" fill="none" stroke="#ffffff" stroke-width="2.2" />
-            <line x1="6" y1="32" x2="58" y2="32" stroke="#ffffff" stroke-width="2.2" />
-          </svg>
-        </div>
-        <div class="channel-title">La chaîne ASM internet</div>
-        <div class="channel-sub">Google &amp; DuckDuckGo</div>
-      </button>
-
-      <button type="button" class="wii-channel" data-name="chaine video videos" onclick="openSection('video-channel')">
-        <div class="channel-icon">🎬</div>
-        <div class="channel-title">Chaîne Vidéo</div>
-        <div class="channel-sub">Vidéos postées par ASM Premium</div>
-      </button>
-
-      <button type="button" class="wii-channel" data-name="chaine musique mp3 audio" onclick="openSection('music-channel')">
-        <div class="channel-icon">🎵</div>
-        <div class="channel-title">Chaîne Musique</div>
-        <div class="channel-sub">Audio / MP3 postés par ASM Premium</div>
-      </button>
-
-      <button type="button" class="wii-channel" data-name="downloadable telechargement fichiers" onclick="openSection('downloadable-channel')">
-        <div class="channel-icon">📥</div>
-        <div class="channel-title">Downloadable</div>
-        <div class="channel-sub">Fichiers à télécharger</div>
-      </button>
-
-      <button type="button" class="wii-channel premium-channel" data-name="asm premium poster video mp3 audio news" onclick="openSection('asm-premium')">
-        <div class="channel-icon">⭐</div>
-        <div class="channel-title">ASM Premium</div>
-        <div class="channel-sub">Poster Vidéo / Audio &amp; News</div>
-      </button>
-
-      <a class="wii-channel" data-name="complaint center plainte mailto email" href="mailto:adamslimromero@gmail.com?subject=Complaint%20Center%20-%20ASM%20Network">
-        <div class="channel-icon">📢</div>
-        <div class="channel-title">Complaint Center</div>
-        <div class="channel-sub">Envoyer une plainte</div>
-      </a>
-    </div>
-
-    <div id="asm-news" class="section-view">
-      <div class="section-header">
-        <h2>Chaîne ASM News</h2>
-        <button type="button" class="wii-btn" onclick="goHome()">Menu Wii</button>
-      </div>
-
-      <div class="nintendo-channel-banner">
-        <div><strong>Chaîne ASM News — ASM Network</strong></div>
-        <div>Les nouvelles publiées depuis ASM Premium apparaissent ici.</div>
-      </div>
-
-      <div id="news-list">
-        <p id="empty-news-placeholder" class="empty-news-msg">Aucune news publiée pour le moment. Connecte-toi à ASM Premium pour ajouter une news.</p>
-      </div>
-    </div>
-
-    <div id="asm-internet-channel" class="section-view">
-      <div class="section-header">
-        <h2>La chaîne ASM internet</h2>
-        <button type="button" class="wii-btn" onclick="goHome()">Menu Wii</button>
-      </div>
-
-      <div class="wii-search-panel">
-        <strong>Choisis ton moteur de recherche style Wii :</strong>
-        <div class="wii-search-row">
-          <input type="text" id="wii-web-query" placeholder="Tape ta recherche..." onkeydown="if(event.key==='Enter') runWiiSearch()" />
-          <select id="wii-search-engine">
-            <option value="google">Google</option>
-            <option value="duckduckgo">DuckDuckGo</option>
-          </select>
-          <button type="button" class="wii-btn" onclick="runWiiSearch()">Rechercher</button>
-        </div>
-      </div>
-
-      <strong>Recherches récentes :</strong>
-      <ul id="search-history" class="search-history-list"></ul>
-    </div>
-
-    <div id="downloadable-channel" class="section-view">
-      <div class="section-header">
-        <h2>Downloadable</h2>
-        <button type="button" class="wii-btn" onclick="goHome()">Menu Wii</button>
-      </div>
-      <p>Télécharge les fichiers partagés sur ASM Network :</p>
-      <div id="downloadable-list" style="margin-top:12px;">
-        <div class="dl-item">
-          <div>
-            <strong>Note_Bienvenue_ASM_Network.txt</strong>
-            <div class="channel-sub">Fichier texte d'exemple</div>
-          </div>
-          <a class="wii-btn" href="data:text/plain;charset=utf-8,Bienvenue%20dans%20la%20section%20Downloadable%20de%20ASM%20Network%20!" download="Note_Bienvenue_ASM_Network.txt">Télécharger</a>
-        </div>
-      </div>
-    </div>
-
-    <div id="asm-premium" class="section-view">
-      <div class="section-header">
-        <h2>ASM Premium</h2>
-        <button type="button" class="wii-btn" onclick="goHome()">Menu Wii</button>
-      </div>
-
-      <div id="premium-login">
-        <p>Entre le mot de passe <strong>ASM Premium</strong> pour poster des vidéos ou de l'audio (MP3), publier des news et envoyer des fichiers dans <em>Downloadable</em>.</p>
-        <div class="login-row">
-          <input type="password" id="premium-password-input" placeholder="Mot de passe ASM Premium..." onkeydown="if(event.key==='Enter') unlockPremium()" />
-          <button type="button" class="wii-btn" onclick="unlockPremium()">Débloquer</button>
-        </div>
-        <div id="premium-error" class="error-msg"></div>
-      </div>
-
-      <div id="premium-panel" style="display: none;">
-        <p style="color: #15803d; font-weight: bold;">Mode ASM Premium activé !</p>
-
-        <div class="form-box">
-          <strong>Poster une vidéo ou un fichier MP3 / audio depuis ton appareil (visible par tout le monde) :</strong>
-          <input type="text" id="media-post-title" placeholder="Titre (optionnel)..." />
-          <input type="file" id="media-post-file" accept="video/*,audio/*,.mp3" />
-          <select id="media-force-type">
-            <option value="auto">Détection auto (Vidéo -> Chaîne Vidéo | MP3 / Audio -> Chaîne Musique)</option>
-            <option value="video">Forcer : Vidéo (Chaîne Vidéo)</option>
-            <option value="audio">Forcer : MP3 / Audio (Chaîne Musique)</option>
-          </select>
-          <button type="button" class="wii-btn" onclick="postMediaFromDevice()">Poster</button>
-          <div id="media-post-feedback" style="font-size: 0.9rem; font-weight: bold; color: #0284c7; margin-top: 6px;"></div>
-        </div>
-
-        <div class="form-box">
-          <strong>Publier une news dans ASM News (image spéciale ASM Premium) :</strong>
-          <input type="text" id="news-title" placeholder="Titre de la news..." />
-          <textarea id="news-body" rows="3" placeholder="Contenu de la news..."></textarea>
-          <button type="button" class="wii-btn" onclick="addNews()">Publier la news</button>
-        </div>
-
-        <div class="form-box">
-          <strong>Créer un post ASM Premium :</strong>
-          <input type="text" id="post-title" placeholder="Titre du post..." />
-          <textarea id="post-body" rows="3" placeholder="Écris ton post ici..."></textarea>
-          <button type="button" class="wii-btn" onclick="addPost()">Publier le post</button>
-        </div>
-
-        <div id="premium-posts-list" style="margin-top: 12px;"></div>
-
-        <div class="form-box">
-          <strong>Ajouter un fichier dans Downloadable :</strong>
-          <input type="file" id="premium-file-input" />
-          <button type="button" class="wii-btn" onclick="addDownloadableFile()">Envoyer vers Downloadable</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="video-channel" class="section-view">
-      <div class="section-header">
-        <h2>Chaîne Vidéo</h2>
-        <button type="button" class="wii-btn" onclick="goHome()">Menu Wii</button>
-      </div>
-      <p id="video-now-playing" style="font-weight: bold; color: #334155;">Aucune vidéo sélectionnée</p>
-      <video id="video-player" controls="controls"></video>
-      <ul id="video-playlist" class="playlist">
-        <li id="empty-video-msg" style="cursor: default;">Aucune vidéo postée pour le moment.</li>
-      </ul>
-    </div>
-
-    <div id="music-channel" class="section-view">
-      <div class="section-header">
-        <h2>Chaîne Musique</h2>
-        <button type="button" class="wii-btn" onclick="goHome()">Menu Wii</button>
-      </div>
-      <p id="now-playing" style="font-weight: bold; color: #334155;">Aucune piste sélectionnée</p>
-      <audio id="audio-player" controls="controls"></audio>
-      <ul id="audio-playlist" class="playlist">
-        <li id="empty-audio-msg" style="cursor: default;">Aucun fichier MP3 / audio posté pour le moment.</li>
-      </ul>
-    </div>
-  </div>
-
-  <footer class="wii-footer">
-    <button type="button" class="wii-round-btn" onclick="goHome()">Wii</button>
-    <button type="button" id="bgm-toggle-btn" class="music-toggle-pill" onclick="toggleMenuMusic()">Musique Menu : ON</button>
-    <label class="music-toggle-pill" for="menu-mp3-picker">Choisir MP3 Menu</label>
-    <input type="file" id="menu-mp3-picker" accept="audio/*" style="display:none;" />
-
-    <div class="clock-box">
-      <div id="wii-time">12:00</div>
-      <div id="wii-date">Sam. 12/12</div>
-    </div>
-
-    <a class="wii-btn" href="mailto:adamslimromero@gmail.com?subject=Complaint%20Center%20-%20ASM%20Network">Complaint Center</a>
-  </footer>
-
-  <script>
-    var ASM_PREMIUM_PASSWORD = "LEKEBABWII";
-    var isPremiumUnlocked = false;
-    var ASM_PREMIUM_NEWS_IMAGE = "asm_premium_special.jpg";
-    var menuMusicEnabled = true;
-    var menuBgmAudio = document.getElementById("wii-menu-bgm");
-    var currentBrowserMode = "modern";
-
-    function setBrowserMode(mode) {
-      currentBrowserMode = mode;
-      document.body.className = "mode-" + mode;
-
-      var b1 = document.getElementById("btn-dev-modern");
-      var b2 = document.getElementById("btn-dev-wii360");
-      var b3 = document.getElementById("btn-dev-ps4wiiu");
-
-      if (b1) b1.className = "device-btn" + (mode === "modern" ? " active-device" : "");
-      if (b2) b2.className = "device-btn" + (mode === "wii-360" ? " active-device" : "");
-      if (b3) b3.className = "device-btn" + (mode === "ps4-wiiu" ? " active-device" : "");
-
-      if (mode === "wii-360") {
-        menuMusicEnabled = false;
-        var bgmBtn = document.getElementById("bgm-toggle-btn");
-        if (bgmBtn) bgmBtn.innerHTML = "Musique Menu : OFF";
-        try {
-          if (menuBgmAudio) menuBgmAudio.pause();
-        } catch (e) {}
+    @media (max-width: 820px) {
+      .wii-grid {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
-    function pad2(n) {
-      return n < 10 ? "0" + n : "" + n;
+    .wii-slot {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      height: 132px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 4px 0 #cbd5e1;
+      transition: transform 0.08s ease, border-color 0.12s ease;
     }
+
+    .wii-slot:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .wii-slot.slot-forecast {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+
+    .wii-slot.slot-news {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      color: #ffffff;
+      border-color: #4ade80;
+    }
+
+    .wii-slot.slot-picto {
+      border-color: #16a34a;
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+    }
+
+    .slot-title {
+      font-weight: bold;
+      font-size: 1.02rem;
+      margin-top: 6px;
+    }
+
+    .slot-sub {
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Vues internes */
+    .channel-view {
+      display: none;
+      max-width: 980px;
+      margin: 16px auto 86px;
+      background-color: #f8fafc;
+      border: 3px solid #94a3b8;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .channel-view.active {
+      display: block;
+    }
+
+    .view-header {
+      background: linear-gradient(to bottom, #e2e8f0, #cbd5e1);
+      padding: 10px 14px;
+      border-bottom: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-wii {
+      background: linear-gradient(to bottom, #ffffff, #e2e8f0);
+      border: 2px solid #94a3b8;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: bold;
+      color: #334155;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+
+    .btn-wii:hover {
+      border-color: #0284c7;
+    }
+
+    /* Liste style Nintendo Channel (2 colonnes avec badge bleu "New") */
+    .nc-list-wrapper {
+      position: relative;
+      padding: 12px 38px;
+      background-color: #f1f5f9;
+    }
+
+    .nc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 2px solid #cbd5e1;
+      background-color: #ffffff;
+    }
+
+    @media (max-width: 700px) {
+      .nc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+
+    .nc-item:hover {
+      background-color: #e0f2fe;
+    }
+
+    .nc-thumb {
+      width: 72px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background-color: #dbeafe;
+      flex-shrink: 0;
+    }
+
+    .nc-platform {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #475569;
+    }
+
+    .nc-new-badge {
+      display: inline-block;
+      background: linear-gradient(to bottom, #38bdf8, #0284c7);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: bold;
+      padding: 1px 10px;
+      border-radius: 999px;
+      margin: 2px 0;
+    }
+
+    .nc-title {
+      font-size: 0.92rem;
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    .nc-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 42px;
+      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .nc-arrow.left { left: 4px; }
+    .nc-arrow.right { right: 4px; }
+
+    /* Style Wii Room */
+    .wii-room-stage {
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 65%, #d6c7b2 65%, #bfa98e 100%);
+      padding: 20px;
+      text-align: center;
+      border-bottom: 3px solid #94a3b8;
+    }
+
+    .wii-room-screen {
+      display: inline-block;
+      background-color: #38bdf8;
+      color: #ffffff;
+      border: 6px solid #ffffff;
+      border-radius: 12px;
+      padding: 18px 34px;
+      font-size: 1.8rem;
+      font-weight: bold;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35);
+    }
+
+    .wii-room-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background-color: #cbd5e1;
+      border-bottom: 2px solid #94a3b8;
+    }
+
+    .room-tab-btn {
+      padding: 10px 6px;
+      border: 1px solid #94a3b8;
+      background-color: #e2e8f0;
+      font-weight: bold;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .room-tab-btn.active {
+      background-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Style PictoChat (quadrillage vert / gris) */
+    .picto-board {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, #dcfce7 1px, transparent 1px),
+        linear-gradient(to bottom, #dcfce7 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 14px;
+      border: 3px solid #22c55e;
+      border-radius: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+
+    .picto-msg {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-left: 4px solid #16a34a;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .form-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px dashed #cbd5e1;
+    }
+
+    .form-row input, .form-row textarea, .form-row select {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    .card-box {
+      background-color: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    video, audio {
+      width: 100%;
+      margin-top: 10px;
+      border-radius: 10px;
+    }
+
+    /* Barre inférieure style Menu Wii */
+    .wii-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(to top, #cbd5e1, #e2e8f0);
+      border-top: 3px solid #94a3b8;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+    }
+
+    .wii-circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 3px solid #94a3b8;
+      background: #ffffff;
+      font-weight: bold;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .wii-clock {
+      text-align: center;
+    }
+
+    #clock-hm {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #334155;
+    }
+
+    #clock-md {
+      font-size: 0.82rem;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+  <header class="nintendo-top-bar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span class="wii-pill-badge">Wii</span>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Chaînes</button>
+      <button type="button" class="btn-wii" onclick="openView('nintendo-channel-view')">Nintendo Channel</button>
+      <button type="button" class="btn-wii" onclick="openView('wii-room-view')">Wii Room</button>
+      <button type="button" class="btn-wii" onclick="openView('pictochat-view')">PictoChat</button>
+    </div>
+    <div class="update-banner">ASM Network • Serveur Actif</div>
+    <div id="page-indicator" class="page-counter">01/02</div>
+  </header>
+
+  <!-- Accueil Menu Wii -->
+  <main id="home-view" class="home-view">
+    <div class="wii-grid">
+      <button type="button" class="wii-slot" onclick="openView('nintendo-channel-view')">
+        <div style="font-size:1.7rem;">📺</div>
+        <div class="slot-title">Nintendo Channel</div>
+        <div class="slot-sub">Vidéos &amp; Infos (New)</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('wii-room-view')">
+        <div style="font-size:1.7rem;">🏠</div>
+        <div class="slot-title">Wii Room</div>
+        <div class="slot-sub">Theatre • Shop • Rooms • Shows</div>
+      </button>
+
+      <button type="button" class="wii-slot slot-picto" onclick="openView('pictochat-view')">
+        <div style="font-size:1.7rem;">✏️</div>
+        <div class="slot-title">PictoChat</div>
+        <div class="slot-sub">Messages rapides</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('download-view')">
+        <div style="font-size:1.7rem;">📥</div>
+        <div class="slot-title">Download Play</div>
+        <div class="slot-sub">Fichiers &amp; Audio</div>
+      </button>
+
+      <button type="button" class="wii-slot slot-forecast" onclick="openView('nintendo-channel-view')">
+        <div class="slot-title">Forecast &amp; Videos</div>
+        <div class="slot-sub">Actualités ASM</div>
+      </button>
+
+      <button type="button" class="wii-slot slot-news" onclick="openView('nintendo-channel-view')">
+        <div class="slot-title">News Channel</div>
+        <div class="slot-sub">Nouvelles du serveur</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('studio-view')">
+        <div style="font-size:1.7rem;">⭐</div>
+        <div class="slot-title">ASM Studio</div>
+        <div class="slot-sub">Poster Vidéo / News / Fichier</div>
+      </button>
+
+      <button type="button" class="wii-slot" onclick="openView('download-view')">
+        <div style="font-size:1.7rem;">🎵</div>
+        <div class="slot-title">Chaîne Audio</div>
+        <div class="slot-sub">MP3 &amp; Musiques</div>
+      </button>
+    </div>
+  </main>
+
+  <!-- Vue style Nintendo Channel -->
+  <section id="nintendo-channel-view" class="channel-view">
+    <div class="view-header">
+      <h2>Nintendo Channel — Vidéos &amp; Infos</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+
+    <div class="nc-list-wrapper">
+      <button type="button" class="nc-arrow left" onclick="shiftPage(-1)">◀</button>
+      <div id="nc-items-grid" class="nc-grid"></div>
+      <button type="button" class="nc-arrow right" onclick="shiftPage(1)">▶</button>
+    </div>
+
+    <div class="panel-body">
+      <h3 id="nc-player-title">Sélectionne une vidéo ou une news ci-dessus</h3>
+      <video id="nc-video-player" controls></video>
+      <p id="nc-detail-text" style="margin-top:8px;color:#475569;"></p>
+    </div>
+  </section>
+
+  <!-- Vue style Wii Room -->
+  <section id="wii-room-view" class="channel-view">
+    <div class="view-header">
+      <h2>Wii Room</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+
+    <div class="wii-room-stage">
+      <div class="wii-room-screen">Wii Room</div>
+    </div>
+
+    <div class="wii-room-tabs">
+      <button type="button" id="tab-Theatre" class="room-tab-btn active" onclick="selectRoomTab('Theatre')">Theatre</button>
+      <button type="button" id="tab-Shop" class="room-tab-btn" onclick="selectRoomTab('Shop')">Shop</button>
+      <button type="button" id="tab-Rooms" class="room-tab-btn" onclick="selectRoomTab('Rooms')">Rooms</button>
+      <button type="button" id="tab-Shows" class="room-tab-btn" onclick="selectRoomTab('Shows')">Shows</button>
+    </div>
+
+    <div class="panel-body">
+      <h3 id="room-current-heading">Section : Theatre</h3>
+      <div id="room-posts-container" style="margin-top:10px;"></div>
+
+      <div class="form-row">
+        <strong>Ajouter un post dans cette salle :</strong>
+        <input type="text" id="room-post-title" placeholder="Titre..." />
+        <textarea id="room-post-body" rows="2" placeholder="Message..."></textarea>
+        <button type="button" class="btn-wii" onclick="publishRoomPost()">Publier</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vue style PictoChat -->
+  <section id="pictochat-view" class="channel-view">
+    <div class="view-header">
+      <h2>PictoChat</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+
+    <div class="panel-body">
+      <div id="picto-board" class="picto-board"></div>
+      <div class="form-row" style="border-top:none;padding-top:0;margin-top:0;">
+        <input type="text" id="picto-author" placeholder="Ton pseudo (ex: Mii)" value="Mii" />
+        <input type="text" id="picto-input" placeholder="Écris ton message PictoChat..." onkeydown="if(event.key==='Enter') sendPictoMessage()" />
+        <button type="button" class="btn-wii" onclick="sendPictoMessage()">Envoyer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vue Téléchargements & Audio -->
+  <section id="download-view" class="channel-view">
+    <div class="view-header">
+      <h2>Download Play &amp; Chaîne Audio</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+
+    <div class="panel-body">
+      <h3>Lecteur Audio / MP3</h3>
+      <audio id="wii-audio-player" controls></audio>
+      <div id="audio-list" style="margin-top:10px;"></div>
+
+      <h3 style="margin-top:16px;">Fichiers à télécharger</h3>
+      <div id="download-list" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- Vue Studio (envoi de vidéos, news et fichiers vers le serveur) -->
+  <section id="studio-view" class="channel-view">
+    <div class="view-header">
+      <h2>ASM Studio — Envoyer sur le serveur</h2>
+      <button type="button" class="btn-wii" onclick="openView('home-view')">Menu Wii</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="form-row" style="border-top:none;margin-top:0;padding-top:0;">
+        <strong>Ajouter une news / vidéo style Nintendo Channel :</strong>
+        <select id="studio-platform">
+          <option value="Wii">Wii</option>
+          <option value="Nintendo DS">Nintendo DS</option>
+          <option value="ASM">ASM</option>
+        </select>
+        <input type="text" id="studio-news-title" placeholder="Titre (ex: Nintendo Week 9/14)..." />
+        <textarea id="studio-news-body" rows="2" placeholder="Description..."></textarea>
+        <button type="button" class="btn-wii" onclick="publishNews()">Publier la news</button>
+      </div>
+
+      <div class="form-row">
+        <strong>Envoyer un fichier (Vidéo, MP3/Audio, ou Téléchargement) :</strong>
+        <input type="text" id="studio-file-title" placeholder="Titre affiché (optionnel)..." />
+        <input type="file" id="studio-file-input" />
+        <select id="studio-file-category">
+          <option value="video">Vidéo (Nintendo Channel)</option>
+          <option value="audio">Audio / MP3</option>
+          <option value="downloadable">Téléchargement (Download Play)</option>
+        </select>
+        <button type="button" class="btn-wii" onclick="uploadMedia()">Envoyer au serveur</button>
+        <div id="studio-status" style="margin-top:6px;font-weight:bold;color:#0284c7;"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wii-bottom-bar">
+    <button type="button" class="wii-circle-btn" onclick="openView('home-view')">Wii</button>
+    <div class="wii-clock">
+      <div id="clock-hm">12:00</div>
+      <div id="clock-md">Dim. 13/12</div>
+    </div>
+    <button type="button" class="wii-circle-btn" onclick="openView('studio-view')">+</button>
+  </footer>
+
+  <script>
+    var currentRoomTab = "Theatre";
+    var currentPage = 0;
+    var itemsPerPage = 6;
+    var serverState = { news: [], posts: [], media: [], pictochat: [] };
 
     function escapeHtml(str) {
       return String(str)
@@ -744,308 +597,331 @@
         .replace(/"/g, "&quot;");
     }
 
-    function prependChild(parent, node) {
-      if (!parent) return;
-      if (parent.firstChild) {
-        parent.insertBefore(node, parent.firstChild);
-      } else {
-        parent.appendChild(node);
+    function openView(viewId) {
+      var home = document.getElementById("home-view");
+      if (home) home.style.display = "none";
+
+      var views = document.getElementsByClassName("channel-view");
+      for (var i = 0; i < views.length; i++) {
+        views[i].className = "channel-view";
       }
+
+      if (viewId === "home-view") {
+        if (home) home.style.display = "block";
+        return;
+      }
+
+      var target = document.getElementById(viewId);
+      if (target) target.className = "channel-view active";
     }
 
-    function tryPlayMenuMusic() {
-      if (!menuMusicEnabled || !menuBgmAudio || currentBrowserMode === "wii-360") return;
-      try {
-        if (menuBgmAudio.getAttribute("src")) {
-          var res = menuBgmAudio.play();
-          if (res && typeof res.catch === "function") {
-            res.catch(function() {});
+    function postJson(url, payload, callback) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", url, true);
+      xhr.setRequestHeader("Content-Type", "application/json; charset=utf-8");
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { callback(null, JSON.parse(xhr.responseText)); } catch (e) { callback(e); }
+          } else {
+            callback(new Error("Erreur " + xhr.status));
           }
         }
-      } catch (e) {}
-    }
-
-    function toggleMenuMusic() {
-      menuMusicEnabled = !menuMusicEnabled;
-      var btn = document.getElementById("bgm-toggle-btn");
-      if (menuMusicEnabled) {
-        if (btn) btn.innerHTML = "Musique Menu : ON";
-        tryPlayMenuMusic();
-      } else {
-        if (btn) btn.innerHTML = "Musique Menu : OFF";
-        try {
-          if (menuBgmAudio) menuBgmAudio.pause();
-        } catch (e) {}
-      }
-    }
-
-    var mp3Picker = document.getElementById("menu-mp3-picker");
-    if (mp3Picker) {
-      mp3Picker.onchange = function(e) {
-        try {
-          var files = e.target && e.target.files;
-          if (!files || !files[0] || !window.URL || !URL.createObjectURL) return;
-          menuBgmAudio.src = URL.createObjectURL(files[0]);
-          menuMusicEnabled = true;
-          document.getElementById("bgm-toggle-btn").innerHTML = "Musique Menu : ON";
-          tryPlayMenuMusic();
-        } catch (err) {}
       };
+      xhr.send(JSON.stringify(payload));
     }
 
-    function openSection(id) {
-      tryPlayMenuMusic();
-      var homeGrid = document.getElementById("home-grid");
-      if (homeGrid) homeGrid.style.display = "none";
+    function getCombinedNcEntries() {
+      var entries = [];
+      var vids = (serverState.media || []).filter(function(m) { return m.category === "video"; });
+      for (var i = 0; i < vids.length; i++) {
+        entries.push({
+          platform: vids[i].platform || "Wii",
+          title: vids[i].title || vids[i].name,
+          body: "Vidéo hébergée sur le serveur ASM Network",
+          videoUrl: vids[i].url,
+          thumbUrl: ""
+        });
+      }
+      var news = serverState.news || [];
+      for (var j = 0; j < news.length; j++) {
+        entries.push({
+          platform: news[j].platform || "Wii",
+          title: news[j].title,
+          body: news[j].body,
+          videoUrl: "",
+          thumbUrl: news[j].thumbUrl || ""
+        });
+      }
+      return entries;
+    }
 
-      var views = document.getElementsByClassName("section-view");
-      for (var i = 0; i < views.length; i++) {
-        views[i].className = "section-view";
+    function renderNintendoChannel() {
+      var grid = document.getElementById("nc-items-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      var entries = getCombinedNcEntries();
+      var totalPages = Math.max(1, Math.ceil(entries.length / itemsPerPage));
+      if (currentPage >= totalPages) currentPage = 0;
+      if (currentPage < 0) currentPage = totalPages - 1;
+
+      var ind = document.getElementById("page-indicator");
+      if (ind) {
+        var curStr = (currentPage + 1 < 10 ? "0" : "") + (currentPage + 1);
+        var totStr = (totalPages < 10 ? "0" : "") + totalPages;
+        ind.innerHTML = curStr + "/" + totStr;
       }
 
-      var target = document.getElementById(id);
-      if (target) {
-        target.className = "section-view active";
+      var start = currentPage * itemsPerPage;
+      var slice = entries.slice(start, start + itemsPerPage);
+
+      if (slice.length === 0) {
+        grid.innerHTML = "<div style='padding:18px;grid-column:1/-1;'>Aucune vidéo ou news pour le moment. Va dans <strong>ASM Studio</strong> pour en ajouter.</div>";
+        return;
+      }
+
+      for (var i = 0; i < slice.length; i++) {
+        (function(entry) {
+          var row = document.createElement("div");
+          row.className = "nc-item";
+          var thumbHtml = entry.thumbUrl
+            ? "<img class='nc-thumb' src='" + escapeHtml(entry.thumbUrl) + "' alt='' />"
+            : "<div class='nc-thumb' style='display:flex;align-items:center;justify-content:center;font-size:1.3rem;'>🎬</div>";
+
+          row.innerHTML =
+            thumbHtml +
+            "<div>" +
+              "<div class='nc-platform'>" + escapeHtml(entry.platform) + "</div>" +
+              "<div class='nc-new-badge'>New</div>" +
+              "<div class='nc-title'>" + escapeHtml(entry.title) + "</div>" +
+            "</div>";
+
+          row.onclick = function() {
+            var label = document.getElementById("nc-player-title");
+            var detail = document.getElementById("nc-detail-text");
+            var vPlayer = document.getElementById("nc-video-player");
+            if (label) label.innerHTML = escapeHtml(entry.title);
+            if (detail) detail.innerHTML = escapeHtml(entry.body);
+            if (vPlayer && entry.videoUrl) {
+              vPlayer.src = entry.videoUrl;
+              try { vPlayer.play(); } catch (e) {}
+            }
+          };
+
+          grid.appendChild(row);
+        })(slice[i]);
       }
     }
 
-    function goHome() {
-      tryPlayMenuMusic();
-      var views = document.getElementsByClassName("section-view");
-      for (var i = 0; i < views.length; i++) {
-        views[i].className = "section-view";
+    function shiftPage(delta) {
+      currentPage += delta;
+      renderNintendoChannel();
+    }
+
+    function selectRoomTab(tabName) {
+      currentRoomTab = tabName;
+      var tabs = ["Theatre", "Shop", "Rooms", "Shows"];
+      for (var i = 0; i < tabs.length; i++) {
+        var btn = document.getElementById("tab-" + tabs[i]);
+        if (btn) btn.className = "room-tab-btn" + (tabs[i] === tabName ? " active" : "");
       }
-      var homeGrid = document.getElementById("home-grid");
-      if (homeGrid) homeGrid.style.display = "block";
+      var h = document.getElementById("room-current-heading");
+      if (h) h.innerHTML = "Section : " + escapeHtml(tabName);
+      renderRoomPosts();
     }
 
-    function filterChannels() {
-      var input = document.getElementById("channel-filter-input");
-      var q = input ? input.value.toLowerCase() : "";
-      var channels = document.getElementsByClassName("wii-channel");
-      for (var i = 0; i < channels.length; i++) {
-        var ch = channels[i];
-        var hay = ((ch.getAttribute("data-name") || "") + " " + (ch.innerText || ch.textContent || "")).toLowerCase();
-        ch.style.display = hay.indexOf(q) !== -1 ? "inline-block" : "none";
+    function renderRoomPosts() {
+      var container = document.getElementById("room-posts-container");
+      if (!container) return;
+      container.innerHTML = "";
+      var list = (serverState.posts || []).filter(function(p) {
+        return (p.room || "Rooms") === currentRoomTab;
+      });
+      if (list.length === 0) {
+        container.innerHTML = "<p style='color:#64748b;'>Aucun post dans " + escapeHtml(currentRoomTab) + ".</p>";
+        return;
       }
-    }
-
-    function runWiiSearch() {
-      var qEl = document.getElementById("wii-web-query");
-      var engEl = document.getElementById("wii-search-engine");
-      if (!qEl || !engEl) return;
-      var query = qEl.value;
-      if (!query) return;
-
-      var engine = engEl.value;
-      var encoded = encodeURIComponent(query);
-      var url = engine === "duckduckgo"
-        ? "https://duckduckgo.com/?q=" + encoded
-        : "https://www.google.com/search?q=" + encoded;
-
-      try {
-        window.open(url, "_blank");
-      } catch (e) {}
-
-      var li = document.createElement("li");
-      var label = engine === "duckduckgo" ? "DuckDuckGo" : "Google";
-      li.innerHTML =
-        "<strong>" + escapeHtml(query) + "</strong> (" + label + ") " +
-        "<a class='wii-btn' href='" + url + "' target='_blank'>Ouvrir</a>";
-      prependChild(document.getElementById("search-history"), li);
-    }
-
-    function unlockPremium() {
-      var input = document.getElementById("premium-password-input");
-      var err = document.getElementById("premium-error");
-      if (!input || !err) return;
-
-      if (input.value === ASM_PREMIUM_PASSWORD) {
-        isPremiumUnlocked = true;
-        err.innerHTML = "";
-        document.getElementById("premium-login").style.display = "none";
-        document.getElementById("premium-panel").style.display = "block";
-        var badge = document.getElementById("premium-status");
-        if (badge) {
-          badge.innerHTML = "ASM Premium Activé";
-          badge.className = "premium-badge unlocked";
-        }
-      } else {
-        err.innerHTML = "Mot de passe incorrect.";
+      for (var i = 0; i < list.length; i++) {
+        var box = document.createElement("div");
+        box.className = "card-box";
+        box.innerHTML = "<strong>" + escapeHtml(list[i].title) + "</strong><p style='margin-top:4px;'>" + escapeHtml(list[i].body) + "</p>";
+        container.appendChild(box);
       }
     }
 
-    function detectMediaCategory(file, forcedMode) {
-      if (forcedMode === "video" || forcedMode === "audio") {
-        return forcedMode;
-      }
-      var mime = (file && file.type) ? String(file.type).toLowerCase() : "";
-      var name = (file && file.name) ? String(file.name).toLowerCase() : "";
+    function publishRoomPost() {
+      var tEl = document.getElementById("room-post-title");
+      var bEl = document.getElementById("room-post-body");
+      if (!tEl || !bEl || !tEl.value || !bEl.value) return;
 
-      if (mime.indexOf("audio/") === 0 || name.indexOf(".mp3") !== -1 || name.indexOf(".wav") !== -1 || name.indexOf(".ogg") !== -1 || name.indexOf(".m4a") !== -1 || name.indexOf(".flac") !== -1 || name.indexOf("audio") !== -1) {
-        return "audio";
-      }
-      return "video";
+      postJson("/api/posts", {
+        room: currentRoomTab,
+        title: tEl.value,
+        body: bEl.value
+      }, function(err, res) {
+        if (err || !res || !res.item) return;
+        serverState.posts.unshift(res.item);
+        renderRoomPosts();
+        tEl.value = "";
+        bEl.value = "";
+      });
     }
 
-    function postMediaFromDevice() {
-      if (!isPremiumUnlocked) return;
-      var titleInput = document.getElementById("media-post-title");
-      var fileInput = document.getElementById("media-post-file");
-      var modeSelect = document.getElementById("media-force-type");
-      var feedback = document.getElementById("media-post-feedback");
+    function renderPictochat() {
+      var board = document.getElementById("picto-board");
+      if (!board) return;
+      board.innerHTML = "";
+      var msgs = serverState.pictochat || [];
+      if (msgs.length === 0) {
+        board.innerHTML = "<p style='color:#64748b;'>Aucun message PictoChat pour l'instant.</p>";
+        return;
+      }
+      for (var i = 0; i < msgs.length; i++) {
+        var div = document.createElement("div");
+        div.className = "picto-msg";
+        div.innerHTML = "<strong>" + escapeHtml(msgs[i].author || "Mii") + " :</strong> " + escapeHtml(msgs[i].text);
+        board.appendChild(div);
+      }
+      board.scrollTop = board.scrollHeight;
+    }
 
-      if (!fileInput || !fileInput.files || !fileInput.files[0] || !window.URL || !URL.createObjectURL) return;
+    function sendPictoMessage() {
+      var aEl = document.getElementById("picto-author");
+      var iEl = document.getElementById("picto-input");
+      if (!iEl || !iEl.value) return;
 
-      var file = fileInput.files[0];
-      var forcedMode = modeSelect ? modeSelect.value : "auto";
-      var category = detectMediaCategory(file, forcedMode);
-      var mediaTitle = (titleInput && titleInput.value) ? titleInput.value : file.name;
-      var url = URL.createObjectURL(file);
+      postJson("/api/pictochat", {
+        author: (aEl && aEl.value) ? aEl.value : "Mii",
+        text: iEl.value
+      }, function(err, res) {
+        if (err || !res || !res.item) return;
+        serverState.pictochat.push(res.item);
+        renderPictochat();
+        iEl.value = "";
+      });
+    }
 
-      if (category === "audio") {
-        var emptyAudio = document.getElementById("empty-audio-msg");
-        if (emptyAudio && emptyAudio.parentNode) {
-          emptyAudio.parentNode.removeChild(emptyAudio);
-        }
+    function renderAudioAndDownloads() {
+      var audioList = document.getElementById("audio-list");
+      var dlList = document.getElementById("download-list");
+      var aPlayer = document.getElementById("wii-audio-player");
+      if (audioList) audioList.innerHTML = "";
+      if (dlList) dlList.innerHTML = "";
 
-        var audioLi = document.createElement("li");
-        audioLi.innerHTML = "<strong>" + escapeHtml(mediaTitle) + "</strong> <span class='channel-sub'>(Audio / MP3 posté par ASM Premium)</span>";
-        audioLi.onclick = function() {
-          var player = document.getElementById("audio-player");
-          var label = document.getElementById("now-playing");
-          if (player) {
-            player.src = url;
-            try { player.play(); } catch (err) {}
+      var media = serverState.media || [];
+      for (var i = 0; i < media.length; i++) {
+        (function(item) {
+          if (item.category === "audio" && audioList) {
+            var row = document.createElement("div");
+            row.className = "card-box";
+            row.style.cursor = "pointer";
+            row.innerHTML = "🎵 <strong>" + escapeHtml(item.title || item.name) + "</strong>";
+            row.onclick = function() {
+              if (aPlayer) {
+                aPlayer.src = item.url;
+                try { aPlayer.play(); } catch (e) {}
+              }
+            };
+            audioList.appendChild(row);
+          } else if (dlList) {
+            var dl = document.createElement("div");
+            dl.className = "card-box";
+            dl.innerHTML =
+              "<strong>" + escapeHtml(item.name) + "</strong> (" + Math.round((item.size || 0) / 1024) + " Ko) " +
+              "<a class='btn-wii' href='" + item.url + "' download='" + escapeHtml(item.name) + "'>Télécharger</a>";
+            dlList.appendChild(dl);
           }
-          if (label) {
-            label.innerHTML = "Lecture en cours : " + escapeHtml(mediaTitle);
-          }
-        };
-
-        prependChild(document.getElementById("audio-playlist"), audioLi);
-
-        var aPlayer = document.getElementById("audio-player");
-        var aLabel = document.getElementById("now-playing");
-        if (aPlayer && !aPlayer.src) {
-          aPlayer.src = url;
-          if (aLabel) aLabel.innerHTML = "Prêt à lire : " + escapeHtml(mediaTitle);
-        }
-
-        if (feedback) {
-          feedback.innerHTML = "Posté dans Chaîne Musique (Audio / MP3) !";
-        }
-      } else {
-        var emptyVideo = document.getElementById("empty-video-msg");
-        if (emptyVideo && emptyVideo.parentNode) {
-          emptyVideo.parentNode.removeChild(emptyVideo);
-        }
-
-        var videoLi = document.createElement("li");
-        videoLi.innerHTML = "<strong>" + escapeHtml(mediaTitle) + "</strong> <span class='channel-sub'>(Vidéo postée par ASM Premium)</span>";
-        videoLi.onclick = function() {
-          var player = document.getElementById("video-player");
-          var label = document.getElementById("video-now-playing");
-          if (player) {
-            player.src = url;
-            try { player.play(); } catch (err) {}
-          }
-          if (label) {
-            label.innerHTML = "Lecture : " + escapeHtml(mediaTitle);
-          }
-        };
-
-        prependChild(document.getElementById("video-playlist"), videoLi);
-
-        var vPlayer = document.getElementById("video-player");
-        var vLabel = document.getElementById("video-now-playing");
-        if (vPlayer && !vPlayer.src) {
-          vPlayer.src = url;
-          if (vLabel) vLabel.innerHTML = "Prêt à lire : " + escapeHtml(mediaTitle);
-        }
-
-        if (feedback) {
-          feedback.innerHTML = "Posté dans Chaîne Vidéo !";
-        }
+        })(media[i]);
       }
-
-      if (titleInput) titleInput.value = "";
-      fileInput.value = "";
     }
 
-    function addNews() {
-      if (!isPremiumUnlocked) return;
-      var title = document.getElementById("news-title").value;
-      var body = document.getElementById("news-body").value;
-      if (!title || !body) return;
+    function publishNews() {
+      var pEl = document.getElementById("studio-platform");
+      var tEl = document.getElementById("studio-news-title");
+      var bEl = document.getElementById("studio-news-body");
+      if (!tEl || !bEl || !tEl.value || !bEl.value) return;
 
-      var emptyMsg = document.getElementById("empty-news-placeholder");
-      if (emptyMsg && emptyMsg.parentNode) {
-        emptyMsg.parentNode.removeChild(emptyMsg);
-      }
-
-      var card = document.createElement("div");
-      card.className = "nintendo-news-card premium-news";
-      card.innerHTML =
-        "<div class='news-thumb'>" +
-          "<img src='" + ASM_PREMIUM_NEWS_IMAGE + "' alt='Image spéciale ASM Premium' onerror=\"this.style.display='none';\" />" +
-        "</div>" +
-        "<div class='news-card-body'>" +
-          "<span class='news-badge'>ASM PREMIUM</span>" +
-          "<h3>" + escapeHtml(title) + "</h3>" +
-          "<p>" + escapeHtml(body) + "</p>" +
-        "</div>";
-
-      prependChild(document.getElementById("news-list"), card);
-      document.getElementById("news-title").value = "";
-      document.getElementById("news-body").value = "";
+      postJson("/api/news", {
+        platform: pEl ? pEl.value : "Wii",
+        title: tEl.value,
+        body: bEl.value
+      }, function(err, res) {
+        if (err || !res || !res.item) return;
+        serverState.news.unshift(res.item);
+        renderNintendoChannel();
+        tEl.value = "";
+        bEl.value = "";
+      });
     }
 
-    function addPost() {
-      if (!isPremiumUnlocked) return;
-      var title = document.getElementById("post-title").value;
-      var body = document.getElementById("post-body").value;
-      if (!title || !body) return;
-      var card = document.createElement("div");
-      card.className = "post-card";
-      card.innerHTML = "<h3>" + escapeHtml(title) + "</h3><p>" + escapeHtml(body) + "</p>";
-      prependChild(document.getElementById("premium-posts-list"), card);
-      document.getElementById("post-title").value = "";
-      document.getElementById("post-body").value = "";
+    function uploadMedia() {
+      var fInput = document.getElementById("studio-file-input");
+      var tInput = document.getElementById("studio-file-title");
+      var cSelect = document.getElementById("studio-file-category");
+      var pSelect = document.getElementById("studio-platform");
+      var status = document.getElementById("studio-status");
+      if (!fInput || !fInput.files || !fInput.files[0] || !window.FileReader) return;
+
+      var file = fInput.files[0];
+      var category = cSelect ? cSelect.value : "downloadable";
+      var title = (tInput && tInput.value) ? tInput.value : file.name;
+      var platform = pSelect ? pSelect.value : "Wii";
+
+      if (status) status.innerHTML = "Envoi vers le serveur...";
+      var reader = new FileReader();
+      reader.onload = function() {
+        postJson("/api/upload", {
+          fileName: file.name,
+          category: category,
+          platform: platform,
+          title: title,
+          base64Data: reader.result
+        }, function(err, res) {
+          if (err || !res || !res.item) {
+            if (status) status.innerHTML = "Erreur lors de l'envoi.";
+            return;
+          }
+          serverState.media.unshift(res.item);
+          renderNintendoChannel();
+          renderAudioAndDownloads();
+          if (status) status.innerHTML = "Enregistré sur le serveur !";
+          fInput.value = "";
+          if (tInput) tInput.value = "";
+        });
+      };
+      reader.readAsDataURL(file);
     }
 
-    function addDownloadableFile() {
-      if (!isPremiumUnlocked) return;
-      var fileInput = document.getElementById("premium-file-input");
-      if (!fileInput || !fileInput.files || !fileInput.files[0] || !window.URL || !URL.createObjectURL) return;
-
-      var file = fileInput.files[0];
-      var url = URL.createObjectURL(file);
-      var item = document.createElement("div");
-      item.className = "dl-item";
-      item.innerHTML =
-        "<div>" +
-          "<strong>" + escapeHtml(file.name) + "</strong>" +
-          "<div class='channel-sub'>Taille : " + Math.round(file.size / 1024) + " Ko</div>" +
-        "</div>" +
-        "<a class='wii-btn' href='" + url + "' download='" + escapeHtml(file.name) + "'>Télécharger</a>";
-      prependChild(document.getElementById("downloadable-list"), item);
-      fileInput.value = "";
+    function loadState() {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", "/api/state", true);
+      xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+          try {
+            serverState = JSON.parse(xhr.responseText);
+            renderNintendoChannel();
+            renderRoomPosts();
+            renderPictochat();
+            renderAudioAndDownloads();
+          } catch (e) {}
+        }
+      };
+      xhr.send();
     }
 
     function updateClock() {
-      try {
-        var now = new Date();
-        var hours = pad2(now.getHours());
-        var mins = pad2(now.getMinutes());
-        var days = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
-        var tEl = document.getElementById("wii-time");
-        var dEl = document.getElementById("wii-date");
-        if (tEl) tEl.innerHTML = hours + ":" + mins;
-        if (dEl) dEl.innerHTML = days[now.getDay()] + " " + now.getDate() + "/" + (now.getMonth() + 1);
-      } catch (e) {}
+      var now = new Date();
+      var h = (now.getHours() < 10 ? "0" : "") + now.getHours();
+      var m = (now.getMinutes() < 10 ? "0" : "") + now.getMinutes();
+      var days = ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."];
+      var hm = document.getElementById("clock-hm");
+      var md = document.getElementById("clock-md");
+      if (hm) hm.innerHTML = h + ":" + m;
+      if (md) md.innerHTML = days[now.getDay()] + " " + now.getDate() + "/" + (now.getMonth() + 1);
     }
 
+    loadState();
     updateClock();
     setInterval(updateClock, 1000);
   </script>
